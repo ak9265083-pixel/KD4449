@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KD4449 | Image Compressor & Resizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#070a12',
+                        midnight: '#0d1322',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dark .glass-nav { 
+            background: rgba(7, 10, 18, 0.85); 
+            backdrop-filter: blur(18px); 
+        }
+        html:not(.dark) .glass-nav { 
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(16px); 
+        }
+
+        .dark .glass-card {
+            background: linear-gradient(145deg, rgba(22, 30, 49, 0.7) 0%, rgba(11, 16, 29, 0.9) 100%);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        html:not(.dark) .glass-card {
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.25);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #6366f1;
+            border: 2px solid #ffffff;
+            margin-top: -6px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .checkerboard {
+            background-image: linear-gradient(45deg, rgba(148,163,184,0.12) 25%, transparent 25%), 
+                              linear-gradient(-45deg, rgba(148,163,184,0.12) 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.12) 75%), 
+                              linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.12) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 min-h-screen flex flex-col antialiased">
+
+    <!-- TOP NAVIGATION -->
+    <nav class="glass-nav sticky top-0 z-40 border-b border-slate-200 dark:border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="HOME.HTML" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-white/5 hover:bg-indigo-600 hover:text-white flex items-center justify-center text-slate-600 dark:text-slate-300 transition" title="Back to Dashboard">
+                    <i class="fas fa-arrow-left text-xs"></i>
+                </a>
+                <div>
+                    <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-amber-500 dark:from-white dark:to-amber-300 bg-clip-text text-transparent">KD4449</span>
+                    <span class="text-xs text-slate-400 hidden sm:inline ml-2">| Image Compressor & Resizer</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-white/5 border border-slate-300/60 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-amber-400 transition">
+                    <i id="theme-icon" class="fas fa-sun text-xs"></i>
+                </button>
+                <a href="HOME.HTML" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white transition">
+                    <i class="fas fa-home mr-1"></i> Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+        
+        <!-- Header -->
+        <div class="text-center max-w-2xl mx-auto mb-8">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[11px] font-bold uppercase tracking-wider mb-3">
+                <i class="fas fa-bolt"></i> Fast & Private Browser Processing
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Image Compressor & Resizer</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2">
+                Exam forms, passport photos, ya social media ke liye image size (KB/MB) aur dimensions instantly optimize karein.
+            </p>
+        </div>
+
+        <!-- UPLOAD DROPZONE (Shown initially) -->
+        <div id="upload-zone" onclick="document.getElementById('file-input').click()" class="glass-card rounded-3xl p-10 sm:p-16 text-center cursor-pointer border-2 border-dashed border-indigo-500/30 hover:border-indigo-500 dark:hover:border-amber-400 transition-all group max-w-2xl mx-auto">
+            <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+            <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-indigo-600/10 dark:bg-amber-500/10 border border-indigo-500/20 dark:border-amber-500/20 flex items-center justify-center text-indigo-600 dark:text-amber-400 text-2xl group-hover:scale-110 transition">
+                <i class="fas fa-cloud-arrow-up"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Select or Drag & Drop Image</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Supports JPG, PNG, WEBP • 100% Secure (No Server Upload)</p>
+            <button type="button" class="mt-6 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition">
+                Choose Image from Device
+            </button>
+        </div>
+
+        <!-- WORKSPACE EDITOR (Shown after image upload) -->
+        <div id="editor-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            
+            <!-- LEFT: CONTROLS PANEL (5 Cols) -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-6">
+                
+                <!-- 1. Quick Presets -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <i class="fas fa-wand-magic-sparkles text-amber-500 mr-1"></i> Quick Presets
+                        </label>
+                        <button onclick="resetOriginal()" class="text-[11px] font-semibold text-indigo-600 dark:text-amber-400 hover:underline">Reset Original</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button onclick="applyPreset(350, 450, 80, 'image/jpeg')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-left transition border border-slate-200 dark:border-white/5">
+                            <p class="font-bold">Passport Photo</p>
+                            <p class="text-[10px] opacity-70">350 × 450 px (Form)</p>
+                        </button>
+                        <button onclick="applyPreset(300, 100, 75, 'image/jpeg')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-left transition border border-slate-200 dark:border-white/5">
+                            <p class="font-bold">Exam Signature</p>
+                            <p class="text-[10px] opacity-70">300 × 100 px (10-30KB)</p>
+                        </button>
+                        <button onclick="applyPreset(1080, 1080, 85, 'image/jpeg')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-left transition border border-slate-200 dark:border-white/5">
+                            <p class="font-bold">Instagram Square</p>
+                            <p class="text-[10px] opacity-70">1080 × 1080 px (1:1)</p>
+                        </button>
+                        <button onclick="applyPreset(1080, 1920, 85, 'image/jpeg')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-left transition border border-slate-200 dark:border-white/5">
+                            <p class="font-bold">Story / Reel Cover</p>
+                            <p class="text-[10px] opacity-70">1080 × 1920 px (9:16)</p>
+                        </button>
+                        <button onclick="applyPreset(1280, 720, 85, 'image/jpeg')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-left transition border border-slate-200 dark:border-white/5 col-span-2">
+                            <p class="font-bold">YouTube Thumbnail / HD Banner</p>
+                            <p class="text-[10px] opacity-70">1280 × 720 px (16:9)</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Custom Dimensions -->
+                <div class="pt-4 border-t border-slate-200 dark:border-white/10">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dimensions (Pixels)</label>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer text-slate-600 dark:text-slate-300">
+                            <input type="checkbox" id="lock-ratio" checked class="rounded text-indigo-600 focus:ring-0">
+                            <i class="fas fa-link text-[10px] text-indigo-500"></i> Lock Ratio
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block mb-1">Width (px)</span>
+                            <input type="number" id="input-width" oninput="onDimensionChange('width')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 text-sm font-bold focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-400 block mb-1">Height (px)</span>
+                            <input type="number" id="input-height" oninput="onDimensionChange('height')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 text-sm font-bold focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <!-- Quick Scale Buttons -->
+                    <div class="flex gap-2 mt-2.5">
+                        <button onclick="scaleByPercent(0.25)" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-[11px] font-semibold transition">25%</button>
+                        <button onclick="scaleByPercent(0.50)" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-[11px] font-semibold transition">50%</button>
+                        <button onclick="scaleByPercent(0.75)" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-[11px] font-semibold transition">75%</button>
+                        <button onclick="scaleByPercent(1.00)" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-indigo-600 hover:text-white text-[11px] font-semibold transition">100%</button>
+                    </div>
+                </div>
+
+                <!-- 3. Compression Quality & Format -->
+                <div class="pt-4 border-t border-slate-200 dark:border-white/10 space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="uppercase tracking-wider text-slate-500 dark:text-slate-400">Compression Quality</span>
+                            <span id="quality-label" class="text-indigo-600 dark:text-amber-400">80%</span>
+                        </div>
+                        <input type="range" id="quality-slider" min="10" max="100" value="80" oninput="onQualityChange(this.value)" class="w-full">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>Smallest Size (Low)</span>
+                            <span>Best Clarity (High)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Output Format</label>
+                        <select id="format-select" onchange="processImage()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-white/10 text-sm font-semibold focus:outline-none focus:border-indigo-500">
+                            <option value="image/jpeg">JPEG / JPG (Best for Forms & Photos)</option>
+                            <option value="image/webp">WEBP (Ultra-Light Web Format)</option>
+                            <option value="image/png">PNG (Lossless / Transparent)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-2 flex flex-col gap-2.5">
+                    <button onclick="downloadProcessedImage()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600 hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition">
+                        <i class="fas fa-download"></i> Download Optimized Image
+                    </button>
+                    <button onclick="document.getElementById('file-input').click()" class="w-full py-2.5 rounded-xl bg-slate-200/70 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 transition">
+                        <i class="fas fa-rotate mr-1"></i> Upload Different Image
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT: LIVE PREVIEW & STATS (7 Cols) -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- File Size Comparison Bar -->
+                <div class="glass-card rounded-2xl p-4 grid grid-cols-3 gap-4 text-center">
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-semibold">Original Size</p>
+                        <p id="stat-original" class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-white mt-0.5">--</p>
+                        <p id="stat-orig-dim" class="text-[10px] text-slate-500">--</p>
+                    </div>
+                    <div class="border-x border-slate-200 dark:border-white/10">
+                        <p class="text-[11px] text-slate-400 uppercase font-semibold">New Size</p>
+                        <p id="stat-new" class="text-sm sm:text-base font-extrabold text-emerald-500 mt-0.5">--</p>
+                        <p id="stat-new-dim" class="text-[10px] text-slate-500">--</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400 uppercase font-semibold">Saved</p>
+                        <p id="stat-saved" class="text-sm sm:text-base font-extrabold text-amber-500 mt-0.5">--</p>
+                        <p class="text-[10px] text-slate-500">Reduction</p>
+                    </div>
+                </div>
+
+                <!-- Canvas Live Preview -->
+                <div class="glass-card rounded-3xl p-4 sm:p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                            <i class="fas fa-eye text-indigo-500 mr-1"></i> Live Output Preview
+                        </span>
+                        <span id="file-name-display" class="text-xs text-slate-400 truncate max-w-[200px]"></span>
+                    </div>
+                    
+                    <div class="checkerboard rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 flex items-center justify-center min-h-[300px] max-h-[500px] p-4">
+                        <img id="preview-img" src="" alt="Preview" class="max-w-full max-h-[450px] object-contain rounded-lg shadow-lg">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200 dark:border-white/10 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        © 2026 <span class="font-bold text-slate-800 dark:text-slate-200">KD4449</span> • Privacy-First Media Studio
+    </footer>
+
+    <script>
+        // --- STATE VARIABLES ---
+        let originalImage = new Image();
+        let originalFileSize = 0;
+        let originalFileName = "kd4449-image";
+        let aspectRatio = 1;
+        let processedBlobUrl = null;
+
+        // --- THEME SYNC WITH MAIN SITE ---
+        (function initTheme() {
+            const savedTheme = localStorage.getItem('kd4449_theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fas fa-moon text-xs';
+            }
+        })();
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = 'fas fa-moon text-xs';
+                localStorage.setItem('kd4449_theme', 'light');
+            } else {
+                html.classList.add('dark');
+                icon.className = 'fas fa-sun text-xs';
+                localStorage.setItem('kd4449_theme', 'dark');
+            }
+        }
+
+        // --- DRAG & DROP SUPPORT ---
+        const dropZone = document.getElementById('upload-zone');
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-500', 'bg-indigo-500/5');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+            if (e.dataTransfer.files.length) {
+                loadImageFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function handleFileSelect(e) {
+            if (e.target.files.length) {
+                loadImageFile(e.target.files[0]);
+            }
+        }
+
+        // --- LOAD & INITIALIZE IMAGE ---
+        function loadImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert("Please select a valid image file (JPG, PNG, WEBP).");
+                return;
+            }
+
+            originalFileSize = file.size;
+            originalFileName = file.name.replace(/\.[^/.]+$/, "");
+            document.getElementById('file-name-display').innerText = file.name;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                originalImage.onload = function() {
+                    aspectRatio = originalImage.width / originalImage.height;
+                    
+                    document.getElementById('input-width').value = originalImage.width;
+                    document.getElementById('input-height').value = originalImage.height;
+                    document.getElementById('stat-original').innerText = formatBytes(originalFileSize);
+                    document.getElementById('stat-orig-dim').innerText = `${originalImage.width} × ${originalImage.height} px`;
+
+                    document.getElementById('upload-zone').classList.add('hidden');
+                    document.getElementById('editor-workspace').classList.remove('hidden');
+
+                    processImage();
+                };
+                originalImage.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- DIMENSION & QUALITY CONTROLS ---
+        function onDimensionChange(changedAxis) {
+            const widthInput = document.getElementById('input-width');
+            const heightInput = document.getElementById('input-height');
+            const lockRatio = document.getElementById('lock-ratio').checked;
+
+            let w = parseInt(widthInput.value) || 1;
+            let h = parseInt(heightInput.value) || 1;
+
+            if (lockRatio) {
+                if (changedAxis === 'width') {
+                    h = Math.max(1, Math.round(w / aspectRatio));
+                    heightInput.value = h;
+                } else {
+                    w = Math.max(1, Math.round(h * aspectRatio));
+                    widthInput.value = w;
+                }
+            }
+            processImage();
+        }
+
+        function scaleByPercent(factor) {
+            if (!originalImage.width) return;
+            document.getElementById('input-width').value = Math.max(1, Math.round(originalImage.width * factor));
+            document.getElementById('input-height').value = Math.max(1, Math.round(originalImage.height * factor));
+            processImage();
+        }
+
+        function applyPreset(w, h, quality, format) {
+            document.getElementById('lock-ratio').checked = false;
+            document.getElementById('input-width').value = w;
+            document.getElementById('input-height').value = h;
+            document.getElementById('quality-slider').value = quality;
+            document.getElementById('quality-label').innerText = quality + "%";
+            document.getElementById('format-select').value = format;
+            processImage();
+        }
+
+        function resetOriginal() {
+            if (!originalImage.width) return;
+            document.getElementById('lock-ratio').checked = true;
+            document.getElementById('input-width').value = originalImage.width;
+            document.getElementById('input-height').value = originalImage.height;
+            document.getElementById('quality-slider').value = 85;
+            document.getElementById('quality-label').innerText = "85%";
+            processImage();
+        }
+
+        function onQualityChange(val) {
+            document.getElementById('quality-label').innerText = val + "%";
+            processImage();
+        }
+
+        // --- CORE CANVAS COMPRESSION & RESIZING ---
+        function processImage() {
+            if (!originalImage.src) return;
+
+            const targetWidth = Math.max(1, parseInt(document.getElementById('input-width').value) || originalImage.width);
+            const targetHeight = Math.max(1, parseInt(document.getElementById('input-height').value) || originalImage.height);
+            const quality = (parseInt(document.getElementById('quality-slider').value) || 80) / 100;
+            const format = document.getElementById('format-select').value;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+
+            const ctx = canvas.getContext('2d');
+            
+            // Fill white background for JPEG (prevents black background on transparent PNGs)
+            if (format === 'image/jpeg') {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, targetWidth, targetHeight);
+            }
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(originalImage, 0, 0, targetWidth, targetHeight);
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                if (processedBlobUrl) URL.revokeObjectURL(processedBlobUrl);
+                processedBlobUrl = URL.createObjectURL(blob);
+
+                document.getElementById('preview-img').src = processedBlobUrl;
+                document.getElementById('stat-new').innerText = formatBytes(blob.size);
+                document.getElementById('stat-new-dim').innerText = `${targetWidth} × ${targetHeight} px`;
+
+                // Calculate savings percentage
+                const diff = originalFileSize - blob.size;
+                const percent = Math.round((diff / originalFileSize) * 100);
+                const savedEl = document.getElementById('stat-saved');
+                
+                if (percent > 0) {
+                    savedEl.innerText = `-${percent}%`;
+                    savedEl.className = "text-sm sm:text-base font-extrabold text-emerald-500 mt-0.5";
+                } else {
+                    savedEl.innerText = `+${Math.abs(percent)}%`;
+                    savedEl.className = "text-sm sm:text-base font-extrabold text-amber-500 mt-0.5";
+                }
+            }, format, quality);
+        }
+
+        // --- DOWNLOAD HANDLER ---
+        function downloadProcessedImage() {
+            if (!processedBlobUrl) return;
+            const format = document.getElementById('format-select').value;
+            const ext = format === 'image/png' ? 'png' : (format === 'image/webp' ? 'webp' : 'jpg');
+
+            const link = document.createElement('a');
+            link.href = processedBlobUrl;
+            link.download = `${originalFileName}-kd4449.${ext}`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- HELPER: FORMAT BYTES ---
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
