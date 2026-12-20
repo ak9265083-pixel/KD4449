@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="R2OhFutPu8tpxXt5QdlTHlVOzJCgevCj40-3SAIE-kc" />
     <title>KD4449 | Executive Suite & Digital Ecosystem</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -374,8 +375,6 @@
     </div>
 
     <script>
-        // --- ADMIN CONFIGURATION ---
-        // Yahan se aap names, notices, FAQs aur links kabhi bhi change kar sakte hain
         const siteConfig = {
             brandName: "KD4449",
             logoPath: "logo.png",
@@ -432,13 +431,10 @@
             ]
         };
 
-        // --- STATE MANAGEMENT (Favorites & Recents) ---
         let pinnedApps = JSON.parse(localStorage.getItem('kd4449_pinned') || '[]');
         let recentApps = JSON.parse(localStorage.getItem('kd4449_recent') || '[]');
 
-        // --- INITIALIZE SITE ---
         function initSite() {
-            // Branding & Text
             document.getElementById('brand-name').innerText = siteConfig.brandName;
             document.getElementById('site-logo').src = siteConfig.logoPath;
             document.getElementById('banner-img').src = siteConfig.bannerPath;
@@ -446,7 +442,6 @@
             document.getElementById('hero-desc').innerText = siteConfig.heroDescription;
             document.getElementById('notice-text').innerText = siteConfig.announcement;
 
-            // Load Saved Theme
             const savedTheme = localStorage.getItem('kd4449_theme') || 'dark';
             if (savedTheme === 'light') {
                 document.documentElement.classList.remove('dark');
@@ -459,7 +454,6 @@
             renderFAQs();
         }
 
-        // --- RENDER NAVBAR & MOBILE DRAWER ---
         function renderNavigation() {
             const navContainer = document.getElementById('main-nav');
             const mobileDrawer = document.getElementById('mobile-drawer');
@@ -467,7 +461,6 @@
             mobileDrawer.innerHTML = '';
 
             siteConfig.navigation.forEach((cat, index) => {
-                // Desktop Dropdown
                 const dropdown = document.createElement('div');
                 dropdown.className = "relative";
                 dropdown.innerHTML = `
@@ -490,7 +483,6 @@
                 `;
                 navContainer.appendChild(dropdown);
 
-                // Mobile Drawer Section
                 const mobileSection = document.createElement('div');
                 mobileSection.className = "border-b border-slate-200 dark:border-white/5 pb-3 last:border-0";
                 mobileSection.innerHTML = `
@@ -510,7 +502,6 @@
             });
         }
 
-        // --- RENDER WORKSPACE CARDS (WITH SEARCH & PIN SUPPORT) ---
         function renderWorkspaceCards(filterQuery = '') {
             const cardsContainer = document.getElementById('cards-container');
             const emptyState = document.getElementById('empty-search');
@@ -575,7 +566,6 @@
             emptyState.classList.toggle('hidden', totalMatches > 0);
         }
 
-        // --- PINNED & RECENTLY USED LOGIC ---
         function togglePin(name, url) {
             const exists = pinnedApps.findIndex(item => item.name === name);
             if (exists > -1) {
@@ -591,7 +581,7 @@
         function trackRecent(name, url) {
             recentApps = recentApps.filter(item => item.name !== name);
             recentApps.unshift({ name, url });
-            recentApps = recentApps.slice(0, 4); // Keep last 4
+            recentApps = recentApps.slice(0, 4);
             localStorage.setItem('kd4449_recent', JSON.stringify(recentApps));
             renderPinnedAndRecent();
         }
@@ -608,7 +598,6 @@
             const recentSec = document.getElementById('recent-section');
             const recentList = document.getElementById('recent-list');
 
-            // Render Pinned
             if (pinnedApps.length > 0) {
                 pinnedSec.classList.remove('hidden');
                 pinnedList.innerHTML = pinnedApps.map(app => `
@@ -625,7 +614,6 @@
                 pinnedSec.classList.add('hidden');
             }
 
-            // Render Recent
             if (recentApps.length > 0) {
                 recentSec.classList.remove('hidden');
                 recentList.innerHTML = recentApps.map(app => `
@@ -639,7 +627,6 @@
             }
         }
 
-        // --- SEARCH & KEYBOARD SHORTCUT (CTRL + K) ---
         function filterWorkspace(val) {
             document.getElementById('clear-search-btn').classList.toggle('hidden', val.length === 0);
             renderWorkspaceCards(val);
@@ -665,7 +652,6 @@
             }
         });
 
-        // --- FAQ ACCORDION ---
         function renderFAQs() {
             const faqContainer = document.getElementById('faq-container');
             faqContainer.innerHTML = siteConfig.faqs.map((item, idx) => `
@@ -691,7 +677,6 @@
                 : 'fas fa-plus text-xs text-indigo-500 dark:text-amber-400';
         }
 
-        // --- THEME TOGGLE ---
         function toggleTheme() {
             const html = document.documentElement;
             const icon = document.getElementById('theme-icon');
@@ -706,7 +691,6 @@
             }
         }
 
-        // --- IMAGE FALLBACKS ---
         function handleLogoFallback(img) {
             img.classList.add('hidden');
             document.getElementById('logo-fallback').classList.remove('hidden');
@@ -717,7 +701,6 @@
             document.getElementById('banner-fallback').classList.remove('hidden');
         }
 
-        // --- ANNOUNCEMENT & FEEDBACK MODAL ---
         function dismissNotice() {
             document.getElementById('notice-bar').classList.add('hidden');
         }
@@ -740,7 +723,6 @@
             setTimeout(closeFeedbackModal, 2200);
         }
 
-        // --- DROPDOWN & MOBILE MENU ---
         function toggleDropdown(event, id) {
             event.stopPropagation();
             document.querySelectorAll('.dropdown-menu').forEach(menu => {
@@ -761,7 +743,6 @@
             document.getElementById('mobile-drawer').classList.toggle('hidden');
         });
 
-        // Start App
         initSite();
     </script>
 </body>
