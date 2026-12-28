@@ -158,7 +158,7 @@ function sample(c, ox, oy, step, keep){
     const i = ((y|0)*c.width + (x|0))*4;
     if(keep(d[i],d[i+1],d[i+2],d[i+3])){
       const q = v => Math.min(255, Math.round(v/24)*24);
-      out.push({x:ox+x, y:oy+y, r:step*.4, color:`rgb(${q(d[i])},${q(d[i+1])},${q(d[i+2])})`});
+      out.push({x:ox+x, y:oy+y, r:step*.4, color:`rgb(${Array(3).fill(q(d[i]*.3+d[i+1]*.59+d[i+2]*.11))})`});
     }
   }
   return out;
@@ -201,8 +201,8 @@ function flagDots(left, top, w, h, step){
 function build(message, name, img, flag){
   let art = [];
   if(img){
-    const size = Math.min(W*.86, H*.5), step = Math.max(2.2, size/150);
-    const left = (W-size)/2, top = H*.66 - size;
+    const size = Math.min(W, H*.67), step = Math.max(2.2, size/150);
+    const left = (W-size)/2, top = H*.68 - size;
     const [c,x] = canvas(Math.round(size), Math.round(size));
     x.drawImage(img,0,0,c.width,c.height);
     art = sample(c, left, top, step, (r,g,b)=>Math.max(r,g,b) > 30);
@@ -213,8 +213,8 @@ function build(message, name, img, flag){
         .filter(d=>!taken.has((d.x/step/1.5|0)+','+(d.y/step/1.5|0))).concat(art);
     }
   }
-  const words = img ? name : (message + (name ? ' ' + name : ''));
-  if(words) art = art.concat(img ? textDots(words, H*.665, H*.11, 76) : textDots(words, H*.12, H*.64, Math.min(150,W*.27)));
+  const words = message;
+  if(words) art = art.concat(img ? textDots(words, H*.69, H*.3, Math.min(110, W*.2)) : textDots(words, H*.12, H*.64, Math.min(150,W*.27)));
   return art;
 }
 
@@ -236,7 +236,7 @@ async function show(message, name, data, flag){
   }
   drones = Array.from({length:90},()=>({x:Math.random()*W, y:H*(.08+Math.random()*.7), p:Math.random()*6}));
   W0 = W; H0 = H;
-  $('msg').hidden = !img;
+  $('msg').hidden = true;
   $('msg').textContent = img ? message : '';
   $('msg').style.animation = 'word 1.2s 4.5s both';
   sparks = []; next = 5200;
