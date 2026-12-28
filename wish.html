@@ -7,7 +7,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:#f4f6ff;font-family:Mukta,system-ui,sans-serif;background:#000}
+body{margin:0;min-height:100vh;color:#f4f6ff;font-family:Mukta,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 115%,#7a3b78 0%,#24245c 38%,#090d24 70%,#03040d 100%) fixed}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#9fc4ff 1px,transparent 1.5px);background-size:97px 113px,61px 71px;background-position:10px 20px,40px 50px;opacity:.35;animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.12}}
+body.show{background:#000}
+body.show::before{display:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;max-width:420px;margin:6vh auto;padding:28px 22px;width:calc(100% - 32px);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:22px;backdrop-filter:blur(14px);box-shadow:0 24px 60px #0008;animation:in .7s ease both}
 @keyframes in{from{opacity:0;transform:translateY(20px)}}
@@ -88,6 +92,7 @@ async function show(message, pixels){
   cancelAnimationFrame(raf);
   const id = ++run;
   $('maker').hidden = true;
+  document.body.classList.add('show');
   $('again').hidden = false;
   $('msg').hidden = !pixels;
   try{ await document.fonts.load('800 80px Mukta', message); }catch(e){}
