@@ -12,7 +12,7 @@ body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(
 @keyframes tw{to{opacity:.12}}
 body.show{background:#000}
 body.show::before{display:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;max-width:420px;margin:6vh auto;padding:28px 22px;width:calc(100% - 32px);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:22px;backdrop-filter:blur(14px);box-shadow:0 24px 60px #0008;animation:in .7s ease both}
 @keyframes in{from{opacity:0;transform:translateY(20px)}}
 h1{font-size:32px;font-weight:800;margin:0;text-align:center}
@@ -43,6 +43,11 @@ button:active{transform:scale(.97)}
   <textarea id="text" rows="3" maxlength="150" placeholder="Jaise: Happy New Year, dost!"></textarea>
   <div id="count">0 / 150</div>
   <label class="drop"><input id="file" type="file" accept="image/*"><span id="fname">📷 Photo chuno (zaroori nahi)</span></label>
+  <div id="crop" hidden>
+    <canvas id="cropcv" width="480" height="480" style="width:100%;border-radius:12px;touch-action:none;cursor:move"></canvas>
+    <label for="zoom">Photo ko ungli se khiskao, yahan se zoom karo</label>
+    <input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
+  </div>
   <button id="make">✨ Wish link banao</button>
   <input id="link" readonly hidden>
   <button id="share" hidden>WhatsApp par bhejo</button>
@@ -89,37 +94,39 @@ async function cutPerson(src){
   return c;
 }
 
-/* auto crop + sharp karke photo link ke andar */
-async function packPhoto(file){
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 1024/Math.max(img.width, img.height));
-  const [full,fx] = canvas(Math.round(img.width*k), Math.round(img.height*k));
-  fx.drawImage(img,0,0,full.width,full.height);
+/* user ka chuna hua crop */
+let photo = null, cx0 = 0, cy0 = 0, drag = null;
+function drawCrop(){
+  const side = Math.min(photo.width, photo.height)/$('zoom').value;
+  cx0 = Math.min(Math.max(cx0, side/2), photo.width-side/2);
+  cy0 = Math.min(Math.max(cy0, side/2), photo.height-side/2);
+  const x = $('cropcv').getContext('2d');
+  x.clearRect(0,0,480,480);
+  x.drawImage(photo, cx0-side/2, cy0-side/2, side, side, 0,0,480,480);
+}
+$('zoom').oninput = ()=> photo && drawCrop();
+$('cropcv').onpointerdown = e => { drag = [e.clientX, e.clientY]; e.target.setPointerCapture(e.pointerId); };
+$('cropcv').onpointerup = $('cropcv').onpointercancel = ()=> drag = null;
+$('cropcv').onpointermove = e => {
+  if(!drag || !photo) return;
+  const k = Math.min(photo.width, photo.height)/$('zoom').value/e.target.clientWidth;
+  cx0 -= (e.clientX-drag[0])*k; cy0 -= (e.clientY-drag[1])*k;
+  drag = [e.clientX, e.clientY];
+  drawCrop();
+};
+
+/* crop + sharp karke photo link ke andar */
+async function packPhoto(){
+  const [full,fx] = canvas(640,640);
+  fx.drawImage($('cropcv'),0,0,640,640);
   let person = full, cut = true;
   try{
     person = await Promise.race([cutPerson(full), new Promise((_,no)=>setTimeout(no,20000))]);
   }catch(e){ cut = false; }
 
-  /* insaan kahan hai */
-  const W1 = full.width, H1 = full.height;
-  let x0 = W1, y0 = H1, x1 = 0, y1 = 0;
-  if(cut){
-    const a = person.getContext('2d').getImageData(0,0,W1,H1).data;
-    for(let y=0;y<H1;y+=3) for(let x=0;x<W1;x+=3) if(a[(y*W1+x)*4+3] > 120){
-      x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y);
-    }
-    if(x1 <= x0 || y1 <= y0){ cut = false; person = full; }
-  }
-  let side = Math.min(W1,H1), left = (W1-side)/2, top = (H1-side)*.3;
-  if(cut){
-    const bw = x1-x0, bh = y1-y0;
-    side = Math.min(Math.max(bw*1.05, bh*.65), Math.max(bw,bh)*1.08);
-    left = (x0+x1)/2 - side/2;
-    top = y0 - side*.04;
-  }
   const N = 160, [c,x] = canvas(N,N);
   x.imageSmoothingQuality = 'high';
-  x.drawImage(person, -left*N/side, -top*N/side, W1*N/side, H1*N/side);
+  x.drawImage(person,0,0,N,N);
 
   const d = x.getImageData(0,0,N,N), p = d.data, src = p.slice();
   const inside = i => cut ? src[i+3] > 120 : Math.hypot((i/4%N)/(N/2)-1, (i/4/N|0)/(N/2)-1) < .98;
@@ -158,7 +165,7 @@ function sample(c, ox, oy, step, keep){
     const i = ((y|0)*c.width + (x|0))*4;
     if(keep(d[i],d[i+1],d[i+2],d[i+3])){
       const q = v => Math.min(255, Math.round(v/24)*24);
-      out.push({x:ox+x, y:oy+y, r:step*.4, color:`rgb(${Array(3).fill(q(d[i]*.3+d[i+1]*.59+d[i+2]*.11))})`});
+      out.push({x:ox+x, y:oy+y, r:step*(.2 + .24*(d[i]+d[i+1]+d[i+2])/765), color:`rgb(${Array(3).fill(q(d[i]*.3+d[i+1]*.59+d[i+2]*.11))})`});
     }
   }
   return out;
@@ -201,7 +208,7 @@ function flagDots(left, top, w, h, step){
 function build(message, name, img, flag){
   let art = [];
   if(img){
-    const size = Math.min(W, H*.67), step = Math.max(2.2, size/150);
+    const size = Math.min(W, H*.67), step = Math.max(3.4, size/100);
     const left = (W-size)/2, top = H*.68 - size;
     const [c,x] = canvas(Math.round(size), Math.round(size));
     x.drawImage(img,0,0,c.width,c.height);
@@ -291,15 +298,24 @@ function openWish(hash){
 }
 
 $('text').oninput = ()=> $('count').textContent = $('text').value.length + ' / 150';
-$('file').onchange = ()=>{ const f = $('file').files[0]; $('fname').textContent = f ? '✅ ' + f.name : '📷 Photo chuno (zaroori nahi)'; };
+$('file').onchange = async ()=>{
+  const f = $('file').files[0];
+  photo = null; $('crop').hidden = true;
+  $('link').hidden = $('share').hidden = $('preview').hidden = true;
+  $('fname').textContent = '📷 Photo chuno (zaroori nahi)';
+  if(!f) return;
+  try{ photo = await createImageBitmap(f); }catch(e){ return alert('Ye photo nahi khuli, JPG ya PNG chuno.'); }
+  $('fname').textContent = '✅ ' + f.name;
+  $('zoom').value = 1; cx0 = photo.width/2; cy0 = photo.height*.4;
+  $('crop').hidden = false; drawCrop();
+};
 $('make').onclick = async ()=>{
   const m = $('text').value.trim();
   if(!m) return alert('Pehle message likho');
   const q = new URLSearchParams({m});
   $('make').disabled = true; $('make').textContent = 'Ban raha hai...';
   try{
-    const f = $('file').files[0];
-    if(f) q.set('i', await packPhoto(f));
+    if(photo) q.set('i', await packPhoto());
     $('link').value = (location.hostname.endsWith('.vercel.app') ? location.origin+location.pathname : SITE) + '#' + q;
     $('link').hidden = $('share').hidden = $('preview').hidden = false;
   }catch(e){ alert('Ye photo nahi khuli, JPG ya PNG chuno.'); }
