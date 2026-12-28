@@ -50,7 +50,8 @@ button:active{transform:scale(.97)}
   </div>
   <button id="make">✨ Wish link banao</button>
   <input id="link" readonly hidden>
-  <button id="share" hidden>WhatsApp par bhejo</button>
+  <button id="copy" hidden>📋 Link copy karo</button>
+  <button id="share" hidden>📤 Bhejo</button>
   <button id="preview" hidden>Pehle khud dekho</button>
 </main>
 
@@ -301,7 +302,7 @@ $('text').oninput = ()=> $('count').textContent = $('text').value.length + ' / 1
 $('file').onchange = async ()=>{
   const f = $('file').files[0];
   photo = null; $('crop').hidden = true;
-  $('link').hidden = $('share').hidden = $('preview').hidden = true;
+  $('link').hidden = $('copy').hidden = $('share').hidden = $('preview').hidden = true;
   $('fname').textContent = '📷 Photo chuno (zaroori nahi)';
   if(!f) return;
   try{ photo = await createImageBitmap(f); }catch(e){ return alert('Ye photo nahi khuli, JPG ya PNG chuno.'); }
@@ -317,11 +318,24 @@ $('make').onclick = async ()=>{
   try{
     if(photo) q.set('i', await packPhoto());
     $('link').value = (location.hostname.endsWith('.vercel.app') ? location.origin+location.pathname : SITE) + '#' + q;
-    $('link').hidden = $('share').hidden = $('preview').hidden = false;
+    $('link').hidden = $('copy').hidden = $('share').hidden = $('preview').hidden = false;
   }catch(e){ alert('Ye photo nahi khuli, JPG ya PNG chuno.'); }
   $('make').disabled = false; $('make').textContent = '✨ Wish link banao';
 };
-$('share').onclick = ()=> window.open('https://wa.me/?text=' + encodeURIComponent('Aapke liye ek secret wish: ' + $('link').value));
+$('copy').onclick = async ()=>{
+  try{ await navigator.clipboard.writeText($('link').value); }
+  catch(e){ $('link').select(); document.execCommand('copy'); }
+  $('copy').textContent = '✅ Copy ho gaya';
+  setTimeout(()=> $('copy').textContent = '📋 Link copy karo', 2000);
+};
+$('share').onclick = async ()=>{
+  const url = $('link').value, text = 'Aapke liye ek secret wish';
+  if(navigator.share){
+    try{ await navigator.share({title:text, text, url}); return; }
+    catch(e){ if(e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text + ': ' + url));
+};
 $('preview').onclick = ()=> openWish(new URL($('link').value).hash);
 addEventListener('hashchange', ()=> openWish(location.hash));
 openWish(location.hash);
