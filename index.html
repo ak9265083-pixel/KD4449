@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="R2OhFutPu8tpxXt5QdlTHlVOzJCgevCj40-3SAIE-kc" />
     <title>KD4449 | Executive Suite & Digital Ecosystem</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -375,6 +374,7 @@
     </div>
 
     <script>
+        // --- ADMIN CONFIGURATION ---
         const siteConfig = {
             brandName: "KD4449",
             logoPath: "logo.png",
@@ -391,7 +391,8 @@
                     links: [
                         { name: "Age Calculator", url: "age.html", desc: "Exact age & milestone tracker", type: "Internal" },
                         { name: "BMI Checker", url: "bmi.html", desc: "Instant health & fitness index", type: "Internal" },
-                        { name: "QR Generator", url: "OR GENRATER.HTML", desc: "Custom high-speed QR creator", type: "Internal" }
+                        { name: "QR Generator", url: "OR GENRATER.HTML", desc: "Custom high-speed QR creator", type: "Internal" },
+                        { name: "Drone View Msg", url: "wish.html", desc: "3D aerial wish & message view", type: "Internal" }
                     ]
                 },
                 {
@@ -431,9 +432,11 @@
             ]
         };
 
+        // --- STATE MANAGEMENT (Favorites & Recents) ---
         let pinnedApps = JSON.parse(localStorage.getItem('kd4449_pinned') || '[]');
         let recentApps = JSON.parse(localStorage.getItem('kd4449_recent') || '[]');
 
+        // --- INITIALIZE SITE ---
         function initSite() {
             document.getElementById('brand-name').innerText = siteConfig.brandName;
             document.getElementById('site-logo').src = siteConfig.logoPath;
@@ -454,6 +457,7 @@
             renderFAQs();
         }
 
+        // --- RENDER NAVBAR & MOBILE DRAWER ---
         function renderNavigation() {
             const navContainer = document.getElementById('main-nav');
             const mobileDrawer = document.getElementById('mobile-drawer');
@@ -502,6 +506,7 @@
             });
         }
 
+        // --- RENDER WORKSPACE CARDS (WITH SEARCH & PIN SUPPORT) ---
         function renderWorkspaceCards(filterQuery = '') {
             const cardsContainer = document.getElementById('cards-container');
             const emptyState = document.getElementById('empty-search');
@@ -566,6 +571,7 @@
             emptyState.classList.toggle('hidden', totalMatches > 0);
         }
 
+        // --- PINNED & RECENTLY USED LOGIC ---
         function togglePin(name, url) {
             const exists = pinnedApps.findIndex(item => item.name === name);
             if (exists > -1) {
@@ -627,6 +633,7 @@
             }
         }
 
+        // --- SEARCH & KEYBOARD SHORTCUT (CTRL + K) ---
         function filterWorkspace(val) {
             document.getElementById('clear-search-btn').classList.toggle('hidden', val.length === 0);
             renderWorkspaceCards(val);
@@ -652,6 +659,7 @@
             }
         });
 
+        // --- FAQ ACCORDION ---
         function renderFAQs() {
             const faqContainer = document.getElementById('faq-container');
             faqContainer.innerHTML = siteConfig.faqs.map((item, idx) => `
@@ -677,6 +685,7 @@
                 : 'fas fa-plus text-xs text-indigo-500 dark:text-amber-400';
         }
 
+        // --- THEME TOGGLE ---
         function toggleTheme() {
             const html = document.documentElement;
             const icon = document.getElementById('theme-icon');
@@ -691,6 +700,7 @@
             }
         }
 
+        // --- IMAGE FALLBACKS ---
         function handleLogoFallback(img) {
             img.classList.add('hidden');
             document.getElementById('logo-fallback').classList.remove('hidden');
@@ -701,6 +711,7 @@
             document.getElementById('banner-fallback').classList.remove('hidden');
         }
 
+        // --- ANNOUNCEMENT & FEEDBACK MODAL ---
         function dismissNotice() {
             document.getElementById('notice-bar').classList.add('hidden');
         }
@@ -723,6 +734,7 @@
             setTimeout(closeFeedbackModal, 2200);
         }
 
+        // --- DROPDOWN & MOBILE MENU ---
         function toggleDropdown(event, id) {
             event.stopPropagation();
             document.querySelectorAll('.dropdown-menu').forEach(menu => {
@@ -743,7 +755,9 @@
             document.getElementById('mobile-drawer').classList.toggle('hidden');
         });
 
+        // Start App
         initSite();
     </script>
 </body>
 </html>
+```[cite: 1]
