@@ -7,9 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:#f4f6ff;font-family:Mukta,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 115%,#7a3b78 0%,#24245c 38%,#090d24 70%,#03040d 100%) fixed}
-body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#9fc4ff 1px,transparent 1.5px);background-size:97px 113px,61px 71px;background-position:10px 20px,40px 50px;opacity:.35;animation:tw 3s ease-in-out infinite alternate}
-@keyframes tw{to{opacity:.12}}
+body{margin:0;min-height:100vh;color:#f4f6ff;font-family:Mukta,system-ui,sans-serif;background:#000}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;max-width:420px;margin:6vh auto;padding:28px 22px;width:calc(100% - 32px);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:22px;backdrop-filter:blur(14px);box-shadow:0 24px 60px #0008;animation:in .7s ease both}
 @keyframes in{from{opacity:0;transform:translateY(20px)}}
@@ -85,40 +83,89 @@ function unpackPhoto(s){
   });
 }
 
-/* bina photo ke: dil ka shape */
-function heart(){
-  return Array.from({length:N*N},(_,i)=>{
-    const x = (i%N/N-.5)*2.6, y = (.5-(i/N|0)/N)*2.6;
-    return (x*x+y*y-1)**3 - x*x*y*y*y < 0 ? .9 : 0;
-  });
-}
-
-function show(message, pixels){
+let run = 0;
+async function show(message, pixels){
   cancelAnimationFrame(raf);
+  const id = ++run;
   $('maker').hidden = true;
-  $('msg').hidden = $('again').hidden = false;
-  $('msg').textContent = '';
-  const n2 = Math.round(Math.sqrt(pixels.length));
-  drones = pixels.map((v,i)=>({
-    x:(i%n2)/(n2-1)-.5, y:(i/n2|0)/(n2-1)-.5, v,
-    sx:Math.random()*2-1, sy:.8+Math.random()*.6,
-    delay:(i/n2|0)*30 + Math.random()*700
-  }));
-  start = performance.now();
-  raf = requestAnimationFrame(draw);
-
+  $('again').hidden = false;
+  $('msg').hidden = !pixels;
+  try{ await document.fonts.load('800 80px Mukta', message); }catch(e){}
+  if(id !== run) return;
+  const targets = pixels ? photoDots(pixels) : textDots(message);
+  drones = targets.map(d=>{
+    const a = Math.random()*Math.PI*2;
+    return {...d, a, sx:Math.cos(a)*W*.7, sy:H*(.55+Math.random()*.5),
+      delay:Math.random()*900 + (d.x/W+.5)*900};
+  });
+  W0 = W;
   let n = 0;
-  $('msg').replaceChildren(...message.split(/(\s+)/).map(w=>{
+  $('msg').replaceChildren(...(pixels ? message.split(/(\s+)/) : []).map(w=>{
     if(!w.trim()) return document.createTextNode(w);
     const el = document.createElement('span');
     el.textContent = w;
-    el.style.animationDelay = (4 + n++ * .28) + 's';
+    el.style.animationDelay = (4.5 + n++*.28) + 's';
     return el;
   }));
-  sparks = []; next = 4200;
+  sparks = []; next = 5200;
+  start = performance.now();
+  raf = requestAnimationFrame(draw);
 }
 
-let sparks = [], next = 0;
+/* photo: 2x ghane dots, gol naram kinare, koi chaukor border nahi */
+function photoDots(px){
+  const n = Math.round(Math.sqrt(px.length)), m = n*2;
+  const size = Math.min(W*1.08, H*.66), gap = size/m, out = [];
+  const sorted = [...px].sort((a,b)=>a-b);
+  const lo = sorted[px.length*.03|0], hi = sorted[px.length*.97|0];
+  const at = (x,y)=> px[Math.min(y,n-1)*n + Math.min(x,n-1)];
+  for(let j=0;j<m;j++) for(let i=0;i<m;i++){
+    const x = i/2, y = j/2, x0 = x|0, y0 = y|0, fx = x-x0, fy = y-y0;
+    let v = (at(x0,y0)*(1-fx)+at(x0+1,y0)*fx)*(1-fy) + (at(x0,y0+1)*(1-fx)+at(x0+1,y0+1)*fx)*fy;
+    v = Math.min(Math.max((v-lo)/(hi-lo||1),0),1);
+    const r = Math.hypot((i/(m-1)-.5)*2.1, (j/(m-1)-.5)*1.95);
+    const fade = Math.min(Math.max((1.08-r)/.38,0),1);
+    const light = Math.pow(v,1.15)*fade;
+    if(light > .05) out.push({
+      x:(i/(m-1)-.5)*size + (Math.random()-.5)*gap*.5,
+      y:(j/(m-1)-.5)*size + (Math.random()-.5)*gap*.5,
+      light, r:gap*1.15, color:'255,255,255'});
+  }
+  return out;
+}
+
+/* bina photo: message bade drone letters me */
+function textDots(message){
+  const c = document.createElement('canvas');
+  const w = c.width = Math.round(W), h = c.height = Math.round(H*.7);
+  const x = c.getContext('2d', {willReadFrequently:true});
+  let size = Math.min(150, w*.3), lines;
+  for(;;size -= 2){
+    x.font = `800 ${size}px Mukta, sans-serif`;
+    lines = ['']; let fits = true;
+    for(const word of message.split(/\s+/)){
+      if(x.measureText(word).width > w*.9) fits = false;
+      const t = (lines.at(-1) + ' ' + word).trim();
+      if(x.measureText(t).width <= w*.9 || !lines.at(-1)) lines[lines.length-1] = t;
+      else lines.push(word);
+    }
+    if((fits && lines.length*size*1.3 <= h) || size <= 18) break;
+  }
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+  lines.forEach((l,i)=> x.fillText(l, w/2, h/2 + (i-(lines.length-1)/2)*size*1.3, w*.94));
+  const d = x.getImageData(0,0,w,h).data;
+  let filled = 0;
+  for(let i=3;i<d.length;i+=4) if(d[i]>128) filled++;
+  const step = Math.max(2, Math.sqrt(filled/4500)), out = [];
+  for(let py=0;py<h;py+=step) for(let px=0;px<w;px+=step){
+    if(d[((py|0)*w + (px|0))*4+3] > 128)
+      out.push({x:px-w/2, y:py-h/2, light:1, r:step*.85,
+        color: px < w/2 ? '255,214,120' : '255,190,110'});
+  }
+  return out;
+}
+
+let sparks = [], next = 0, W0 = 1;
 function fireworks(t){
   if(t > next){
     next = t + 450 + Math.random()*500;
@@ -142,21 +189,21 @@ function fireworks(t){
 
 function draw(now){
   const t = now - start;
+  g.globalCompositeOperation = 'source-over';
   g.clearRect(0,0,W,H);
-  const size = Math.min(W*.9, H*.55), cx = W/2, cy = H*.36;
-  const sway = Math.sin(t/3000)*.35;      /* drone camera ghoomta hai */
+  g.globalCompositeOperation = 'lighter';
+  const scale = W/W0, cy = H*($('msg').hidden ? .46 : .37);
+  const float = 1 + Math.sin(t/1800)*.012;
   for(const d of drones){
-    let p = Math.min(Math.max((t-d.delay)/2500,0),1);
-    p = 1-(1-p)**3;
-    const z = d.x*Math.sin(sway);
-    const k = 1/(1+z*.6);                  /* perspective */
-    const tx = cx + d.x*Math.cos(sway)*size*k;
-    const ty = cy + d.y*size*k;
-    const x = cx + d.sx*W*.6 + (tx - cx - d.sx*W*.6)*p;
-    const y = H*d.sy + (ty - H*d.sy)*p;
-    const light = p < 1 ? .5 : .06 + d.v*.94;
-    g.fillStyle = `rgba(255,255,255,${light})`;
-    const r = size/Math.sqrt(drones.length)*.7*k;
+    let p = Math.min(Math.max((t-d.delay)/2800,0),1);
+    p = 1-(1-p)**4;
+    const swirl = (1-p)*(1-p)*140, ang = d.a + p*7;
+    const tx = W/2 + d.x*scale*float, ty = cy + d.y*scale*float;
+    const x = W/2 + d.sx + (tx-W/2-d.sx)*p + Math.cos(ang)*swirl;
+    const y = cy + d.sy + (ty-cy-d.sy)*p + Math.sin(ang)*swirl;
+    const tw = p < 1 ? .55 : d.light*(.9 + Math.sin(t/220 + d.a*9)*.1);
+    g.fillStyle = `rgba(${d.color},${tw})`;
+    const r = d.r*scale;
     g.fillRect(x-r/2, y-r/2, r, r);
   }
   fireworks(t);
@@ -167,7 +214,7 @@ function open(hash){
   try{
     const q = new URLSearchParams(hash.slice(1));
     if(!q.has('m')) return;
-    show(q.get('m'), q.get('p') ? unpackPhoto(q.get('p')) : heart());
+    show(q.get('m'), q.get('p') ? unpackPhoto(q.get('p')) : null);
   }catch(e){ alert('Link adhura hai, dobara mangwao.'); }
 }
 
