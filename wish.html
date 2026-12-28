@@ -26,10 +26,9 @@ textarea:focus,input:focus,button:focus-visible,.drop:focus-within{outline:2px s
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
 button{border:0;font-weight:800;cursor:pointer;color:#2a1600;background:linear-gradient(100deg,#ffe29a,#ffb347);box-shadow:0 8px 24px #ffb34755;transition:transform .15s}
 button:active{transform:scale(.97)}
-#msg{position:fixed;left:20px;right:20px;bottom:92px;max-height:15vh;overflow:auto;text-align:center;font-size:20px;font-weight:600;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 0 18px #ffb347}
+#msg{position:fixed;left:20px;right:20px;bottom:24px;max-height:15vh;overflow:auto;text-align:center;font-size:20px;font-weight:600;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 0 18px #ffb347}
 #msg span{display:inline-block;animation:word .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes word{from{opacity:0;transform:translateY(24px) scale(.8);filter:blur(8px)}}
-#again{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:auto}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
 </style>
@@ -43,10 +42,7 @@ button:active{transform:scale(.97)}
   <label for="text">Aapka message</label>
   <textarea id="text" rows="3" maxlength="150" placeholder="Jaise: Happy New Year, dost!"></textarea>
   <div id="count">0 / 150</div>
-  <label for="name">Naam (bade drone letters me)</label>
-  <input id="name" maxlength="20" placeholder="Jaise: Neha Singh">
   <label class="drop"><input id="file" type="file" accept="image/*"><span id="fname">📷 Photo chuno (zaroori nahi)</span></label>
-  <label><input id="flag" type="checkbox" checked style="width:auto;margin-right:8px">Peeche tiranga lagao</label>
   <button id="make">✨ Wish link banao</button>
   <input id="link" readonly hidden>
   <button id="share" hidden>WhatsApp par bhejo</button>
@@ -54,7 +50,6 @@ button:active{transform:scale(.97)}
 </main>
 
 <div id="msg" hidden></div>
-<button id="again" hidden>Apna wish banao</button>
 
 <script>
 const SITE = 'https://kd4449.vercel.app/wish.html', $ = id => document.getElementById(id);
@@ -94,28 +89,57 @@ async function cutPerson(src){
   return c;
 }
 
-/* rangeen chhoti photo, link ke andar */
+/* auto crop + sharp karke photo link ke andar */
 async function packPhoto(file){
   const img = await createImageBitmap(file);
-  const s = Math.min(img.width, img.height);
-  const [big,bx] = canvas(512,512);
-  bx.drawImage(img,(img.width-s)/2,(img.height-s)*.3,s,s,0,0,512,512);
-  let person, cut = true;
+  const k = Math.min(1, 1024/Math.max(img.width, img.height));
+  const [full,fx] = canvas(Math.round(img.width*k), Math.round(img.height*k));
+  fx.drawImage(img,0,0,full.width,full.height);
+  let person = full, cut = true;
   try{
-    person = await Promise.race([cutPerson(big), new Promise((_,no)=>setTimeout(no,20000))]);
-  }catch(e){ person = big; cut = false; }
-  const [c,x] = canvas(112,112);
-  x.drawImage(person,0,0,112,112);
-  const d = x.getImageData(0,0,112,112);
-  for(let i=0;i<d.data.length;i+=4){
-    const px = i/4%112, py = i/4/112|0;
-    const inside = cut ? d.data[i+3] > 120 : Math.hypot(px/56-1, py/56-1) < .98;
-    for(let k=0;k<3;k++) d.data[i+k] = inside ? 42 + d.data[i+k]*.83 : 0;
-    d.data[i+3] = 255;
+    person = await Promise.race([cutPerson(full), new Promise((_,no)=>setTimeout(no,20000))]);
+  }catch(e){ cut = false; }
+
+  /* insaan kahan hai */
+  const W1 = full.width, H1 = full.height;
+  let x0 = W1, y0 = H1, x1 = 0, y1 = 0;
+  if(cut){
+    const a = person.getContext('2d').getImageData(0,0,W1,H1).data;
+    for(let y=0;y<H1;y+=3) for(let x=0;x<W1;x+=3) if(a[(y*W1+x)*4+3] > 120){
+      x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y);
+    }
+    if(x1 <= x0 || y1 <= y0){ cut = false; person = full; }
+  }
+  let side = Math.min(W1,H1), left = (W1-side)/2, top = (H1-side)*.3;
+  if(cut){
+    const bw = x1-x0, bh = y1-y0;
+    side = Math.min(Math.max(bw*1.05, bh*.65), Math.max(bw,bh)*1.08);
+    left = (x0+x1)/2 - side/2;
+    top = y0 - side*.04;
+  }
+  const N = 160, [c,x] = canvas(N,N);
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(person, -left*N/side, -top*N/side, W1*N/side, H1*N/side);
+
+  const d = x.getImageData(0,0,N,N), p = d.data, src = p.slice();
+  const inside = i => cut ? src[i+3] > 120 : Math.hypot((i/4%N)/(N/2)-1, (i/4/N|0)/(N/2)-1) < .98;
+  const lum = [];
+  for(let i=0;i<p.length;i+=4) if(inside(i)) lum.push(src[i]*.3 + src[i+1]*.59 + src[i+2]*.11);
+  lum.sort((a,b)=>a-b);
+  const lo = lum[lum.length*.02|0] || 0, hi = lum[lum.length*.98|0] || 255;
+  const gain = Math.min(1.7, 255/Math.max(1,hi-lo));
+  for(let i=0;i<p.length;i+=4){
+    for(let n=0;n<3;n++){
+      const j = i+n, around = [j-4, j+4, j-N*4, j+N*4].reduce((t,q)=>t+(src[q] ?? src[j]), 0)/4;
+      const v = (src[j] + (src[j]-around)*.6 - lo)*gain;   /* sharp + contrast */
+      p[j] = inside(i) ? 42 + Math.min(255,Math.max(0,v))*.83 : 0;
+    }
+    p[i+3] = 255;
   }
   x.putImageData(d,0,0);
-  let url = c.toDataURL('image/webp',.6);
-  if(!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg',.6);
+  const type = c.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+  let q = .8, url = c.toDataURL(type,q);
+  while(url.length > 7000 && q > .35) url = c.toDataURL(type, q -= .1);
   return url.split(',')[1];
 }
 
@@ -177,7 +201,7 @@ function flagDots(left, top, w, h, step){
 function build(message, name, img, flag){
   let art = [];
   if(img){
-    const size = Math.min(W*.86, H*.5), step = Math.max(2.6, size/105);
+    const size = Math.min(W*.86, H*.5), step = Math.max(2.2, size/150);
     const left = (W-size)/2, top = H*.66 - size;
     const [c,x] = canvas(Math.round(size), Math.round(size));
     x.drawImage(img,0,0,c.width,c.height);
@@ -199,7 +223,6 @@ async function show(message, name, data, flag){
   const id = ++run;
   $('maker').hidden = true;
   document.body.classList.add('show');
-  $('again').hidden = false;
   let img = null;
   try{ if(data) img = await loadPhoto(data); }catch(e){ alert('Photo wala hissa adhura hai, link dobara mangwao.'); }
   try{ await document.fonts.load('800 80px Mukta', message+name); }catch(e){}
@@ -273,8 +296,6 @@ $('make').onclick = async ()=>{
   const m = $('text').value.trim();
   if(!m) return alert('Pehle message likho');
   const q = new URLSearchParams({m});
-  if($('name').value.trim()) q.set('n', $('name').value.trim());
-  if($('flag').checked) q.set('f','1');
   $('make').disabled = true; $('make').textContent = 'Ban raha hai...';
   try{
     const f = $('file').files[0];
@@ -286,7 +307,6 @@ $('make').onclick = async ()=>{
 };
 $('share').onclick = ()=> window.open('https://wa.me/?text=' + encodeURIComponent('Aapke liye ek secret wish: ' + $('link').value));
 $('preview').onclick = ()=> openWish(new URL($('link').value).hash);
-$('again').onclick = ()=>{ location.href = location.pathname; };
 addEventListener('hashchange', ()=> openWish(location.hash));
 openWish(location.hash);
 </script>
