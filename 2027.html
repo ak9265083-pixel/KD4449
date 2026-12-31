@@ -1,427 +1,494 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Happy New Year 2027</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070a12;
-      --gold-1: #F59E0B;
-      --gold-2: #FBBF24;
-      --gold-3: #FEF3C7;
-      --indigo: #6366F1;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secret Wish - Drone Show</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070a12;
+  --panel:rgba(12,18,36,.8);
+  --border:rgba(251,191,36,.28);
+  --indigo-border:rgba(99,102,241,.42);
+  --gold-1:#F59E0B;
+  --gold-2:#FBBF24;
+  --gold-3:#FEF3C7;
+  --indigo:#6366F1;
+  --text:#F8FAFC;
+  --muted:#94A3B8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  min-height:100dvh;
+  color:var(--text);
+  font-family:Mukta,system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  overflow-x:hidden;
+}
+body{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:
+    max(16px,env(safe-area-inset-top))
+    max(14px,env(safe-area-inset-right))
+    max(18px,env(safe-area-inset-bottom))
+    max(14px,env(safe-area-inset-left));
+  background:
+    radial-gradient(ellipse at 50% 115%,rgba(99,102,241,.36) 0%,rgba(245,158,11,.14) 36%,rgba(11,16,32,.92) 70%,var(--bg) 100%) fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(#FEF3C7 1px,transparent 1.5px),radial-gradient(#A5B4FC 1px,transparent 1.5px);
+  background-size:97px 113px,61px 71px;background-position:10px 20px,40px 50px;
+  opacity:.32;animation:tw 3s ease-in-out infinite alternate;
+}
+@keyframes tw{to{opacity:.1}}
+body.show{background:#000;padding:0;display:block;overflow:hidden}
+body.show::before{display:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+main{
+  position:relative;z-index:2;
+  width:100%;
+  max-width:460px;
+  padding:clamp(20px,4.5vw,32px) clamp(18px,4vw,28px);
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:24px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 24px 64px rgba(0,0,0,.65),0 0 36px rgba(99,102,241,.18);
+  animation:in .7s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      min-height: 100dvh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-      touch-action: manipulation;
-    }
+.badge{
+  display:block;width:fit-content;margin:0 auto 10px;
+  padding:5px 14px;border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#C7D2FE;background:rgba(99,102,241,.16);border:1px solid var(--indigo-border);
+}
+h1{
+  font-family:'Cinzel',Mukta,serif;
+  font-size:clamp(26px,6.8vw,36px);
+  font-weight:900;
+  margin:0;text-align:center;letter-spacing:.03em;line-height:1.15;
+  background:linear-gradient(110deg,var(--gold-1),var(--gold-3),var(--gold-2),#A5B4FC);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(245,158,11,.25));
+}
+.sub{
+  text-align:center;color:var(--muted);
+  margin:6px 0 clamp(16px,3.5vw,22px);
+  font-size:clamp(14px,3.6vw,15.5px);
+}
+label{display:block;font-weight:600;margin-bottom:6px;color:#E2E8F0;font-size:14.5px}
 
-    #sky {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
+textarea,input,button{
+  width:100%;font:inherit;color:inherit;border-radius:14px;
+  padding:12px 14px;margin-bottom:14px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(7,10,18,.78);
+  transition:border-color .2s,box-shadow .2s,transform .15s;
+}
+textarea{resize:none;margin-bottom:4px;min-height:clamp(78px,14vh,104px);font-size:16px}
+textarea:focus,input:focus,button:focus-visible,.drop:focus-within{
+  outline:2px solid var(--gold-2);outline-offset:2px;border-color:var(--indigo);
+  box-shadow:0 0 0 3px rgba(99,102,241,.22);
+}
+#count{text-align:right;font-size:12.5px;color:var(--muted);margin-bottom:12px}
 
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      background:
-        radial-gradient(circle at 50% 28%, rgba(251, 191, 36, 0.14), transparent 55%),
-        radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.16), transparent 50%),
-        radial-gradient(circle at 80% 78%, rgba(245, 158, 11, 0.10), transparent 50%);
-    }
+.drop{
+  display:block;text-align:center;padding:clamp(14px,3vw,18px) 14px;
+  border:1.5px dashed rgba(251,191,36,.6);
+  border-radius:14px;margin-bottom:16px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(251,191,36,.07),rgba(99,102,241,.07));
+}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+#fname{font-weight:600;color:var(--gold-3);font-size:14.5px}
 
-    .stage {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      height: 100dvh;
-      padding:
-        calc(env(safe-area-inset-top) + 20px)
-        20px
-        calc(env(safe-area-inset-bottom) + 20px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-    }
+button{
+  border:0;font-weight:800;cursor:pointer;
+  min-height:48px;
+  font-size:15.5px;
+  color:#070a12;
+  background:linear-gradient(120deg,var(--gold-1),var(--gold-2),var(--gold-3));
+  box-shadow:0 10px 26px rgba(245,158,11,.28);
+}
+button:hover{filter:brightness(1.05)}
+button:active{transform:scale(.97)}
+#copy,#preview{
+  color:#E0E7FF;
+  background:rgba(99,102,241,.2);
+  border:1px solid var(--indigo-border);
+  box-shadow:0 8px 20px rgba(99,102,241,.16);
+}
 
-    .top-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: #C7D2FE;
-      background: rgba(99, 102, 241, 0.14);
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      backdrop-filter: blur(8px);
-    }
+#crop{
+  position:fixed;inset:0;z-index:5;
+  background:rgba(5,7,18,.95);backdrop-filter:blur(12px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+}
+#cropcv{
+  width:min(88vw,52vh,440px);height:auto;aspect-ratio:1/1;
+  border-radius:18px;touch-action:none;cursor:move;
+  border:1.5px solid rgba(251,191,36,.5);
+  box-shadow:0 0 36px rgba(99,102,241,.28);
+}
+#zoom{accent-color:var(--gold-2);background:transparent;border:0;padding:6px 0}
 
-    .center-area {
-      position: relative;
-      width: 100%;
-      max-width: 560px;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+#msg{
+  position:fixed;left:16px;right:16px;
+  bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));
+  z-index:3;max-height:16vh;overflow:auto;
+  text-align:center;font-size:clamp(17px,4.8vw,24px);font-weight:700;line-height:1.45;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  color:var(--gold-3);
+  text-shadow:0 0 20px rgba(251,191,36,.75),0 0 36px rgba(99,102,241,.45);
+}
+#msg span{display:inline-block;animation:word .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes word{from{opacity:0;transform:translateY(24px) scale(.8);filter:blur(8px)}}
 
-    /* Intro Countdown */
-    .countdown {
-      position: absolute;
-      font-family: 'Cinzel', serif;
-      font-weight: 900;
-      font-size: clamp(5.5rem, 26vw, 10rem);
-      line-height: 1;
-      background: linear-gradient(135deg, var(--gold-1), var(--gold-3), var(--indigo));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      opacity: 0;
-      transform: scale(0.55);
-      transition: opacity 0.25s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.45));
-      pointer-events: none;
-    }
+[hidden]{display:none!important}
 
-    .countdown.show {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* Hero Greeting */
-    .hero {
-      opacity: 0;
-      transform: translateY(24px) scale(0.95);
-      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-      width: 100%;
-      padding: 0 6px;
-    }
-
-    .hero.active {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .year-tag {
-      font-size: clamp(0.85rem, 3.6vw, 1.05rem);
-      letter-spacing: 0.32em;
-      color: var(--gold-2);
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .title {
-      font-family: 'Cinzel', serif;
-      font-weight: 900;
-      font-size: clamp(2.35rem, 11.5vw, 4.7rem);
-      line-height: 1.04;
-      letter-spacing: 0.03em;
-      background: linear-gradient(110deg, var(--gold-1) 0%, var(--gold-3) 45%, var(--gold-2) 70%, #A5B4FC 100%);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmer 4.5s linear infinite;
-      filter: drop-shadow(0 8px 28px rgba(245, 158, 11, 0.28));
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 0% center; }
-      100% { background-position: 220% center; }
-    }
-
-    .wish {
-      margin: 14px auto 0;
-      max-width: 34ch;
-      font-size: clamp(0.92rem, 3.9vw, 1.1rem);
-      line-height: 1.55;
-      color: #E2E8F0;
-    }
-
-    .sender {
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: #A5B4FC;
-      font-weight: 600;
-    }
-
-    /* Bottom Controls */
-    .controls {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
-    }
-
-    .controls.active {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .share-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    input {
-      flex: 1;
-      min-width: 0;
-      height: 44px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      background: rgba(15, 23, 42, 0.82);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-      backdrop-filter: blur(8px);
-    }
-
-    input:focus {
-      border-color: var(--indigo);
-    }
-
-    button {
-      height: 44px;
-      padding: 0 16px;
-      border: none;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.14s ease;
-    }
-
-    button:active {
-      transform: scale(0.96);
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
-      color: #070a12;
-    }
-
-    .btn-ghost {
-      background: rgba(99, 102, 241, 0.18);
-      color: #E0E7FF;
-      border: 1px solid rgba(99, 102, 241, 0.42);
-    }
-
-    .hint {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-  </style>
+/* Laptop / Desktop fine-tuning */
+@media (min-width:900px){
+  main{max-width:480px;padding:34px 30px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style>
 </head>
 <body>
-  <canvas id="sky"></canvas>
-  <div class="ambient-glow"></div>
+<canvas id="sky"></canvas>
 
-  <main class="stage">
-    <div class="top-pill">KD4449 • 2027 Edition</div>
+<main id="maker">
+  <span class="badge">✨ 2027 Drone Edition</span>
+  <h1>Secret wish</h1>
+  <p class="sub">Aasman me apna message aur photo sajao</p>
+  <label for="text">Aapka message</label>
+  <textarea id="text" rows="3" maxlength="150" placeholder="Jaise: Happy New Year 2027, dost!"></textarea>
+  <div id="count">0 / 150</div>
+  <label class="drop"><input id="file" type="file" accept="image/*"><span id="fname">📷 Photo chuno (zaroori nahi)</span></label>
+  <button id="make">✨ Create Wish Link</button>
+  <div id="done" hidden>
+    <h1>🎉 Your link is ready!</h1>
+    <p class="sub">Share it and surprise someone special</p>
+    <button id="preview">👀 Preview Wish</button>
+    <button id="share">📤 Share Link</button>
+    <button id="copy">🔗 Copy Link</button>
+    <input id="link" readonly tabindex="-1" style="position:absolute;opacity:0;pointer-events:none">
+  </div>
+</main>
+<div id="crop" hidden>
+  <canvas id="cropcv" width="480" height="480"></canvas>
+  <label for="zoom" style="margin-top:12px">Khiskao aur zoom karo</label>
+  <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" style="max-width:360px">
+  <button id="ok" style="max-width:360px">✅ Ho gaya</button>
+</div>
 
-    <section class="center-area" aria-live="polite">
-      <div class="countdown" id="countdown">3</div>
+<div id="msg" hidden></div>
 
-      <div class="hero" id="hero">
-        <div class="year-tag">2027</div>
-        <h1 class="title">HAPPY<br />NEW YEAR</h1>
-        <p class="wish">Naya saal nayi roshni, shandar kamyabi aur behtareen lamhon ke saath aaye.</p>
-        <div class="sender" id="sender">— From KD4449</div>
-      </div>
-    </section>
+<script>
+const SITE = 'https://kd4449.vercel.app/wish.html', $ = id => document.getElementById(id);
+const CUT = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/';
+const cv = $('sky'), g = cv.getContext('2d');
+let W, H, W0 = 1, H0 = 1, drones = [], groups = new Map(), sparks = [], next = 0, start = 0, raf = 0, run = 0;
 
-    <section class="controls" id="controls">
-      <div class="share-row">
-        <input id="nameInput" type="text" maxlength="24" placeholder="Apna naam likho..." />
-        <button class="btn-gold" id="waBtn" type="button">WhatsApp</button>
-        <button class="btn-ghost" id="replayBtn" type="button">Replay</button>
-      </div>
-      <div class="hint" id="hint">Screen par kahin bhi tap karo — fireworks blast honge</div>
-    </section>
-  </main>
+function resize(){
+  W = innerWidth; H = innerHeight;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W*dpr; cv.height = H*dpr;
+  g.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener('resize', resize); resize();
 
-  <script>
-    // Personalize via ?from=Name
-    const params = new URLSearchParams(window.location.search);
-    const fromParam = (params.get('from') || '').trim();
-    const senderEl = document.getElementById('sender');
-    const nameInput = document.getElementById('nameInput');
-    if (fromParam) {
-      senderEl.textContent = `— Warm wishes from ${fromParam}`;
-      nameInput.value = fromParam;
+function canvas(w,h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  return [c, c.getContext('2d', {willReadFrequently:true})];
+}
+
+/* photo se insaan ko kaat kar nikalta hai */
+async function cutPerson(src){
+  if(!window.SelfieSegmentation) await new Promise((ok,no)=>{
+    const t = document.createElement('script');
+    t.src = CUT + 'selfie_segmentation.js'; t.onload = ok; t.onerror = no;
+    document.head.append(t);
+  });
+  const seg = new SelfieSegmentation({locateFile:f=>CUT+f});
+  seg.setOptions({modelSelection:0});
+  let mask;
+  seg.onResults(r => mask = r.segmentationMask);
+  await seg.send({image:src});
+  const [c,x] = canvas(src.width, src.height);
+  x.drawImage(mask,0,0,c.width,c.height);
+  x.globalCompositeOperation = 'source-in';
+  x.drawImage(src,0,0);
+  await seg.close();
+  return c;
+}
+
+/* user ka chuna hua crop */
+let photo = null, cx0 = 0, cy0 = 0, drag = null;
+function drawCrop(){
+  const side = Math.min(photo.width, photo.height)/$('zoom').value;
+  cx0 = Math.min(Math.max(cx0, side/2), photo.width-side/2);
+  cy0 = Math.min(Math.max(cy0, side/2), photo.height-side/2);
+  const x = $('cropcv').getContext('2d');
+  x.clearRect(0,0,480,480);
+  x.drawImage(photo, cx0-side/2, cy0-side/2, side, side, 0,0,480,480);
+}
+$('zoom').oninput = ()=> photo && drawCrop();
+$('cropcv').onpointerdown = e => { drag = [e.clientX, e.clientY]; e.target.setPointerCapture(e.pointerId); };
+$('cropcv').onpointerup = $('cropcv').onpointercancel = ()=> drag = null;
+$('cropcv').onpointermove = e => {
+  if(!drag || !photo) return;
+  const k = Math.min(photo.width, photo.height)/$('zoom').value/e.target.clientWidth;
+  cx0 -= (e.clientX-drag[0])*k; cy0 -= (e.clientY-drag[1])*k;
+  drag = [e.clientX, e.clientY];
+  drawCrop();
+};
+
+/* crop + sharp karke photo link ke andar */
+async function packPhoto(){
+  const [full,fx] = canvas(640,640);
+  fx.drawImage($('cropcv'),0,0,640,640);
+  let person = full, cut = true;
+  try{
+    person = await Promise.race([cutPerson(full), new Promise((_,no)=>setTimeout(no,20000))]);
+  }catch(e){ cut = false; }
+
+  const N = 160, [c,x] = canvas(N,N);
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(person,0,0,N,N);
+
+  const d = x.getImageData(0,0,N,N), p = d.data, src = p.slice();
+  const inside = i => cut ? src[i+3] > 120 : Math.hypot((i/4%N)/(N/2)-1, (i/4/N|0)/(N/2)-1) < .98;
+  const lum = [];
+  for(let i=0;i<p.length;i+=4) if(inside(i)) lum.push(src[i]*.3 + src[i+1]*.59 + src[i+2]*.11);
+  lum.sort((a,b)=>a-b);
+  const lo = lum[lum.length*.02|0] || 0, hi = lum[lum.length*.98|0] || 255;
+  const gain = Math.min(1.7, 255/Math.max(1,hi-lo));
+  for(let i=0;i<p.length;i+=4){
+    for(let n=0;n<3;n++){
+      const j = i+n, around = [j-4, j+4, j-N*4, j+N*4].reduce((t,q)=>t+(src[q] ?? src[j]), 0)/4;
+      const v = (src[j] + (src[j]-around)*.6 - lo)*gain;
+      p[j] = inside(i) ? 42 + Math.min(255,Math.max(0,v))*.83 : 0;
     }
+    p[i+3] = 255;
+  }
+  x.putImageData(d,0,0);
+  const type = c.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+  let q = .8, url = c.toDataURL(type,q);
+  while(url.length > 7000 && q > .35) url = c.toDataURL(type, q -= .1);
+  return url.split(',')[1];
+}
 
-    // Canvas setup with DPR for crisp phones
-    const canvas = document.getElementById('sky');
-    const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, dpr = 1;
+function loadPhoto(data){
+  const type = data.startsWith('/9j') ? 'jpeg' : 'webp';
+  return new Promise((ok,no)=>{
+    const i = new Image(); i.onload = ()=>ok(i); i.onerror = no;
+    i.src = `data:image/${type};base64,${data.replace(/ /g,'+')}`;
+  });
+}
 
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+/* canvas ko drone dots ki seedhi qatar me badalta hai */
+function sample(c, ox, oy, step, keep){
+  const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data, out = [];
+  for(let y=step/2;y<c.height;y+=step) for(let x=step/2;x<c.width;x+=step){
+    const i = ((y|0)*c.width + (x|0))*4;
+    if(keep(d[i],d[i+1],d[i+2],d[i+3])){
+      const q = v => Math.min(255, Math.round(v/24)*24);
+      out.push({x:ox+x, y:oy+y, r:step*(.2 + .24*(d[i]+d[i+1]+d[i+2])/765), color:`rgb(${Array(3).fill(q(d[i]*.3+d[i+1]*.59+d[i+2]*.11))})`});
     }
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
+  }
+  return out;
+}
 
-    const palette = ['#FBBF24', '#F59E0B', '#FEF3C7', '#6366F1', '#A5B4FC', '#38BDF8'];
-    const particles = [];
-
-    function burst(x, y, count = 48) {
-      const baseColor = palette[Math.floor(Math.random() * palette.length)];
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-        const speed = 1.6 + Math.random() * 4.4;
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          decay: 0.013 + Math.random() * 0.012,
-          size: 1.5 + Math.random() * 2.2,
-          color: Math.random() < 0.72 ? baseColor : palette[Math.floor(Math.random() * palette.length)]
-        });
-      }
+function textDots(text, top, h, maxSize){
+  const [c,x] = canvas(Math.round(W), Math.round(h));
+  let size = maxSize, lines;
+  for(;;size -= 2){
+    x.font = `800 ${size}px Mukta, sans-serif`;
+    lines = [''];
+    for(const word of text.split(/\s+/)){
+      const t = (lines.at(-1)+' '+word).trim();
+      if(x.measureText(t).width <= W*.9 || !lines.at(-1)) lines[lines.length-1] = t;
+      else lines.push(word);
     }
+    if((lines.length*size*1.25 <= h && lines.every(l=>x.measureText(l).width <= W*.94)) || size <= 16) break;
+  }
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+  lines.forEach((l,i)=> x.fillText(l, W/2, h/2+(i-(lines.length-1)/2)*size*1.25, W*.94));
+  const step = Math.max(2.6, size/17);
+  return sample(c, 0, top, step, (r,g,b,a)=>a>128);
+}
 
-    function launchSalvo(times = 6) {
-      for (let i = 0; i < times; i++) {
-        setTimeout(() => {
-          burst(
-            w * (0.16 + Math.random() * 0.68),
-            h * (0.16 + Math.random() * 0.36),
-            w < 500 ? 36 : 56
-          );
-        }, i * 240);
-      }
+function flagDots(left, top, w, h, step){
+  const out = [];
+  for(let x=0;x<w;x+=step){
+    const wave = Math.sin(x/w*7)*h*.06*(x/w);
+    for(let y=0;y<h;y+=step){
+      let color = ['rgb(255,153,51)','rgb(235,240,255)','rgb(30,170,70)'][Math.min(2, y/h*3|0)];
+      const dist = Math.hypot(x-w/2, y-h/2);
+      if(dist < h*.15 && (dist > h*.11 || Math.abs(Math.sin(Math.atan2(y-h/2,x-w/2)*12)) < .3)) color = 'rgb(50,80,220)';
+      out.push({x:left+x, y:top+y+wave, r:step*.36, color, flag:true});
     }
+  }
+  for(let y=-step*3;y<h*1.9;y+=step) out.push({x:left-step*2, y:top+y, r:step*.45, color:'rgb(200,205,220)'});
+  return out;
+}
 
-    // Tap/click anywhere for fireworks
-    canvas.addEventListener('pointerdown', (e) => {
-      burst(e.clientX, e.clientY, 44);
-    });
-
-    function loop() {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = 'rgba(7, 10, 18, 0.22)';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= 0.985;
-        p.vy = p.vy * 0.985 + 0.045;
-        p.alpha -= p.decay;
-
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = Math.max(p.alpha, 0);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
+function build(message, name, img, flag){
+  let art = [];
+  if(img){
+    const size = Math.min(W, H*.67), step = Math.max(3.4, size/100);
+    const left = (W-size)/2, top = H*.68 - size;
+    const [c,x] = canvas(Math.round(size), Math.round(size));
+    x.drawImage(img,0,0,c.width,c.height);
+    art = sample(c, left, top, step, (r,g,b)=>Math.max(r,g,b) > 30);
+    if(flag){
+      const taken = new Set(art.map(d=>(d.x/step/1.5|0)+','+(d.y/step/1.5|0)));
+      const fw = Math.min(W*.9, size*1.15), fstep = step*1.5;
+      art = flagDots((W-fw)/2+fstep, top-H*.03, fw-fstep, fw*.56, fstep)
+        .filter(d=>!taken.has((d.x/step/1.5|0)+','+(d.y/step/1.5|0))).concat(art);
     }
-    loop();
+  }
+  const words = message;
+  if(words) art = art.concat(img ? textDots(words, H*.69, H*.3, Math.min(110, W*.2)) : textDots(words, H*.12, H*.64, Math.min(150,W*.27)));
+  return art;
+}
 
-    // Intro Animation Sequence
-    const countdownEl = document.getElementById('countdown');
-    const heroEl = document.getElementById('hero');
-    const controlsEl = document.getElementById('controls');
-    const timers = [];
+async function show(message, name, data, flag){
+  cancelAnimationFrame(raf);
+  const id = ++run;
+  $('maker').hidden = true;
+  document.body.classList.add('show');
+  let img = null;
+  try{ if(data) img = await loadPhoto(data); }catch(e){ alert('Photo wala hissa adhura hai, link dobara mangwao.'); }
+  try{ await document.fonts.load('800 80px Mukta', message+name); }catch(e){}
+  if(id !== run) return;
+  groups = new Map();
+  for(const d of build(message, name, img, flag)){
+    d.sx = Math.random()*W; d.sy = H*(1+Math.random()*.4);
+    d.delay = Math.random()*700 + (1-d.y/H)*1100;
+    if(!groups.has(d.color)) groups.set(d.color, []);
+    groups.get(d.color).push(d);
+  }
+  drones = Array.from({length:90},()=>({x:Math.random()*W, y:H*(.08+Math.random()*.7), p:Math.random()*6}));
+  W0 = W; H0 = H;
+  $('msg').hidden = true;
+  $('msg').textContent = img ? message : '';
+  $('msg').style.animation = 'word 1.2s 4.5s both';
+  sparks = []; next = 5200;
+  start = performance.now();
+  raf = requestAnimationFrame(draw);
+}
 
-    function runIntro() {
-      timers.forEach(clearTimeout);
-      timers.length = 0;
-
-      heroEl.classList.remove('active');
-      controlsEl.classList.remove('active');
-
-      const steps = ['3', '2', '1'];
-      steps.forEach((num, idx) => {
-        timers.push(setTimeout(() => {
-          countdownEl.textContent = num;
-          countdownEl.classList.add('show');
-          burst(w * 0.5, h * 0.42, 26);
-        }, idx * 720));
-
-        timers.push(setTimeout(() => {
-          countdownEl.classList.remove('show');
-        }, idx * 720 + 520));
-      });
-
-      timers.push(setTimeout(() => {
-        heroEl.classList.add('active');
-        controlsEl.classList.add('active');
-        launchSalvo(7);
-      }, steps.length * 720 + 120));
+function fireworks(t){
+  if(t > next){
+    next = t + 600 + Math.random()*600;
+    const x = W*(.1+Math.random()*.8), y = H*(.05+Math.random()*.3), hue = Math.random()*360;
+    for(let i=0;i<50;i++){
+      const a = Math.random()*Math.PI*2, v = 1+Math.random()*3;
+      sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,hue});
     }
+  }
+  sparks = sparks.filter(p=>p.life>0);
+  g.lineWidth = 1.5;
+  for(const p of sparks){
+    g.strokeStyle = `hsla(${p.hue},100%,68%,${p.life*.8})`;
+    g.beginPath(); g.moveTo(p.x,p.y);
+    p.x += p.vx; p.y += p.vy;
+    g.lineTo(p.x-p.vx*3, p.y-p.vy*3); g.stroke();
+    p.vx *= .97; p.vy = p.vy*.97+.045; p.life -= .015;
+  }
+}
 
-    runIntro();
+function draw(now){
+  const t = now - start, kx = W/W0, ky = H/H0;
+  g.clearRect(0,0,W,H);
+  g.fillStyle = 'rgba(251,191,36,.42)';
+  for(const d of drones) g.fillRect(d.x + Math.sin(t/1500+d.p)*8, d.y + Math.cos(t/1900+d.p)*5, 2.5, 1.5);
+  for(const [color,list] of groups){
+    g.fillStyle = color;
+    g.beginPath();
+    for(const d of list){
+      let p = Math.min(Math.max((t-d.delay)/2600,0),1);
+      p = 1-(1-p)**3;
+      const wave = d.flag ? Math.sin(t/450 + d.x/28)*3*p : 0;
+      const x = (d.sx + (d.x-d.sx)*p)*kx, y = (d.sy + (d.y+wave-d.sy)*p)*ky;
+      g.moveTo(x+d.r, y); g.arc(x, y, d.r*kx, 0, 7);
+    }
+    g.fill();
+  }
+  fireworks(t);
+  raf = requestAnimationFrame(draw);
+}
 
-    // Gentle ambient fireworks
-    setInterval(() => {
-      if (heroEl.classList.contains('active') && Math.random() < 0.55) {
-        burst(w * (0.15 + Math.random() * 0.7), h * (0.15 + Math.random() * 0.35), 30);
-      }
-    }, 1800);
+let mine = null;
+function openWish(hash){
+  const q = new URLSearchParams(hash.slice(1));
+  if(q.has('m')) show(q.get('m'), '', q.get('i'), false);
+}
 
-    // Share & Replay
-    document.getElementById('replayBtn').addEventListener('click', runIntro);
-    document.getElementById('waBtn').addEventListener('click', () => {
-      const name = nameInput.value.trim();
-      const base = window.location.href.split('?')[0];
-      const url = name ? `${base}?from=${encodeURIComponent(name)}` : base;
-      const msg = `${name ? name + ' ki taraf se ' : ''}Happy New Year 2027! ✨\n${url}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-    });
-  </script>
+$('text').oninput = ()=> $('count').textContent = $('text').value.length + ' / 150';
+$('file').onchange = async ()=>{
+  const f = $('file').files[0];
+  photo = null;
+  $('fname').textContent = '📷 Photo chuno (zaroori nahi)';
+  if(!f) return;
+  try{ photo = await createImageBitmap(f); }catch(e){ return alert('Ye photo nahi khuli, JPG ya PNG chuno.'); }
+  $('zoom').value = 1; cx0 = photo.width/2; cy0 = photo.height*.4;
+  $('crop').hidden = false; drawCrop();
+};
+$('ok').onclick = ()=>{ $('crop').hidden = true; $('fname').textContent = '✅ Photo uploaded'; };
+
+$('make').onclick = async ()=>{
+  const m = $('text').value.trim();
+  if(!m) return alert('Pehle message likho');
+  $('make').disabled = true; $('make').textContent = 'Ban raha hai...';
+  try{
+    const i = photo ? await packPhoto() : null;
+    mine = {m, i};
+    const q = new URLSearchParams({m});
+    if(i) q.set('i', i);
+    $('link').value = (location.hostname.endsWith('.vercel.app') ? location.origin+location.pathname : SITE) + '#' + q;
+    for(const el of $('maker').children) el.hidden = el.id !== 'done';
+  }catch(e){ alert('Link nahi bana, dobara try karo.'); }
+  $('make').disabled = false; $('make').textContent = '✨ Create Wish Link';
+};
+$('copy').onclick = async ()=>{
+  try{ await navigator.clipboard.writeText($('link').value); }
+  catch(e){ $('link').select(); document.execCommand('copy'); }
+  $('copy').textContent = '✅ Link Copied!';
+  setTimeout(()=> $('copy').textContent = '🔗 Copy Link', 2000);
+};
+$('share').onclick = async ()=>{
+  const url = $('link').value, text = 'Aapke liye ek secret wish';
+  if(navigator.share){
+    try{ await navigator.share({title:text, text, url}); return; }
+    catch(e){ if(e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text + ': ' + url));
+};
+$('preview').onclick = ()=>{
+  history.pushState({preview:1}, '');
+  show(mine.m, '', mine.i, false);
+};
+addEventListener('popstate', ()=>{
+  if(!mine) return;
+  run++; cancelAnimationFrame(raf); g.clearRect(0,0,W,H);
+  document.body.classList.remove('show');
+  $('maker').hidden = false; $('msg').hidden = true;
+});
+addEventListener('hashchange', ()=> openWish(location.hash));
+openWish(location.hash);
+</script>
 </body>
 </html>
