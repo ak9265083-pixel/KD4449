@@ -2,136 +2,33 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Secret Wish - Drone Show</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#070a12;
-  --panel:rgba(12,18,36,.78);
-  --border:rgba(251,191,36,.28);
-  --indigo-border:rgba(99,102,241,.42);
-  --gold-1:#F59E0B;
-  --gold-2:#FBBF24;
-  --gold-3:#FEF3C7;
-  --indigo:#6366F1;
-  --text:#F8FAFC;
-  --muted:#94A3B8;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100dvh;color:var(--text);font-family:Mukta,system-ui,sans-serif;background:var(--bg);overflow-x:hidden}
-body{
-  background:
-    radial-gradient(ellipse at 50% 115%,rgba(99,102,241,.36) 0%,rgba(245,158,11,.14) 36%,rgba(11,16,32,.92) 70%,var(--bg) 100%) fixed;
-}
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(#FEF3C7 1px,transparent 1.5px),radial-gradient(#A5B4FC 1px,transparent 1.5px);
-  background-size:97px 113px,61px 71px;background-position:10px 20px,40px 50px;
-  opacity:.32;animation:tw 3s ease-in-out infinite alternate;
-}
-@keyframes tw{to{opacity:.1}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f4f6ff;font-family:Mukta,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 115%,#7a3b78 0%,#24245c 38%,#090d24 70%,#03040d 100%) fixed}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#9fc4ff 1px,transparent 1.5px);background-size:97px 113px,61px 71px;background-position:10px 20px,40px 50px;opacity:.35;animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.12}}
 body.show{background:#000}
 body.show::before{display:none}
-#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-
-main{
-  position:relative;z-index:2;
-  max-width:430px;
-  margin:max(4vh,calc(env(safe-area-inset-top) + 18px)) auto calc(env(safe-area-inset-bottom) + 24px);
-  padding:28px 22px;
-  width:calc(100% - 28px);
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:24px;
-  backdrop-filter:blur(16px);
-  box-shadow:0 24px 64px rgba(0,0,0,.65),0 0 36px rgba(99,102,241,.18);
-  animation:in .7s cubic-bezier(.22,1,.36,1) both;
-}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:420px;margin:6vh auto;padding:28px 22px;width:calc(100% - 32px);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:22px;backdrop-filter:blur(14px);box-shadow:0 24px 60px #0008;animation:in .7s ease both}
 @keyframes in{from{opacity:0;transform:translateY(20px)}}
-
-.badge{
-  display:block;width:fit-content;margin:0 auto 10px;
-  padding:5px 13px;border-radius:999px;
-  font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-  color:#C7D2FE;background:rgba(99,102,241,.16);border:1px solid var(--indigo-border);
-}
-h1{
-  font-family:'Cinzel',Mukta,serif;font-size:clamp(28px,7.5vw,34px);font-weight:900;
-  margin:0;text-align:center;letter-spacing:.03em;
-  background:linear-gradient(110deg,var(--gold-1),var(--gold-3),var(--gold-2),#A5B4FC);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 4px 18px rgba(245,158,11,.25));
-}
-.sub{text-align:center;color:var(--muted);margin:6px 0 22px;font-size:15px}
-label{display:block;font-weight:600;margin-bottom:6px;color:#E2E8F0}
-
-textarea,input,button{
-  width:100%;font:inherit;color:inherit;border-radius:14px;
-  padding:12px 14px;margin-bottom:14px;
-  border:1px solid rgba(255,255,255,.16);
-  background:rgba(7,10,18,.78);
-  transition:border-color .2s,box-shadow .2s,transform .15s;
-}
-textarea{resize:none;margin-bottom:4px;min-height:84px}
-textarea:focus,input:focus,button:focus-visible,.drop:focus-within{
-  outline:2px solid var(--gold-2);outline-offset:2px;border-color:var(--indigo);
-  box-shadow:0 0 0 3px rgba(99,102,241,.22);
-}
-#count{text-align:right;font-size:12.5px;color:var(--muted);margin-bottom:12px}
-
-.drop{
-  display:block;text-align:center;padding:18px 14px;
-  border:1.5px dashed rgba(251,191,36,.6);
-  border-radius:14px;margin-bottom:16px;cursor:pointer;
-  background:linear-gradient(180deg,rgba(251,191,36,.07),rgba(99,102,241,.07));
-}
+h1{font-size:32px;font-weight:800;margin:0;text-align:center}
+.sub{text-align:center;color:#c3c9ee;margin:4px 0 22px}
+label{display:block;font-weight:600;margin-bottom:6px}
+textarea,input,button{width:100%;font:inherit;color:inherit;border-radius:12px;padding:12px 14px;margin-bottom:14px;border:1px solid rgba(255,255,255,.22);background:rgba(3,6,24,.55)}
+textarea{resize:none;margin-bottom:2px}
+textarea:focus,input:focus,button:focus-visible,.drop:focus-within{outline:2px solid #ffd166;outline-offset:2px}
+#count{text-align:right;font-size:13px;color:#aab1dc;margin-bottom:10px}
+.drop{display:block;text-align:center;padding:18px;border:2px dashed rgba(255,209,102,.6);border-radius:12px;margin-bottom:14px;cursor:pointer}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
-#fname{font-weight:600;color:var(--gold-3)}
-
-button{
-  border:0;font-weight:800;cursor:pointer;
-  color:#070a12;
-  background:linear-gradient(120deg,var(--gold-1),var(--gold-2),var(--gold-3));
-  box-shadow:0 10px 26px rgba(245,158,11,.28);
-}
-button:hover{filter:brightness(1.05)}
+button{border:0;font-weight:800;cursor:pointer;color:#2a1600;background:linear-gradient(100deg,#ffe29a,#ffb347);box-shadow:0 8px 24px #ffb34755;transition:transform .15s}
 button:active{transform:scale(.97)}
-#copy,#preview{
-  color:#E0E7FF;
-  background:rgba(99,102,241,.2);
-  border:1px solid var(--indigo-border);
-  box-shadow:0 8px 20px rgba(99,102,241,.16);
-}
-
-#crop{
-  position:fixed;inset:0;z-index:5;
-  background:rgba(5,7,18,.95);backdrop-filter:blur(12px);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
-}
-#cropcv{
-  width:min(88vw,52vh);height:auto;aspect-ratio:1/1;
-  border-radius:18px;touch-action:none;cursor:move;
-  border:1.5px solid rgba(251,191,36,.5);
-  box-shadow:0 0 36px rgba(99,102,241,.28);
-}
-#zoom{accent-color:var(--gold-2);background:transparent;border:0;padding:6px 0}
-
-#msg{
-  position:fixed;left:16px;right:16px;
-  bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));
-  z-index:3;max-height:16vh;overflow:auto;
-  text-align:center;font-size:clamp(17px,4.8vw,22px);font-weight:700;line-height:1.45;
-  white-space:pre-wrap;overflow-wrap:anywhere;
-  color:#FEF3C7;
-  text-shadow:0 0 14px rgba(251,191,36,.72),0 0 30px rgba(245,158,11,.42),0 2px 10px rgba(0,0,0,.92);
-}
+#msg{position:fixed;left:20px;right:20px;bottom:24px;max-height:15vh;overflow:auto;text-align:center;font-size:20px;font-weight:600;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 0 18px #ffb347}
 #msg span{display:inline-block;animation:word .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes word{from{opacity:0;transform:translateY(24px) scale(.8);filter:blur(8px)}}
-
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
 </style>
@@ -140,13 +37,16 @@ button:active{transform:scale(.97)}
 <canvas id="sky"></canvas>
 
 <main id="maker">
-  <span class="badge">KD4449 • 2027 Drone Edition</span>
   <h1>Secret wish</h1>
   <p class="sub">Aasman me apna message aur photo sajao</p>
   <label for="text">Aapka message</label>
-  <textarea id="text" rows="3" maxlength="150" placeholder="Jaise: Happy New Year 2027, dost!"></textarea>
+  <textarea id="text" rows="3" maxlength="150" placeholder="Jaise: Happy New Year, dost!"></textarea>
   <div id="count">0 / 150</div>
   <label class="drop"><input id="file" type="file" accept="image/*"><span id="fname">📷 Photo chuno (zaroori nahi)</span></label>
+  <div id="crop" hidden>
+    <canvas id="cropcv" width="480" height="480" style="width:100%;border-radius:12px;touch-action:none;cursor:move"></canvas>
+    <label for="zoom">Photo ko ungli se khiskao, yahan se zoom karo</label>
+    <input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
   <button id="make">✨ Create Wish Link</button>
   <div id="done" hidden>
     <h1>🎉 Your link is ready!</h1>
@@ -156,9 +56,14 @@ button:active{transform:scale(.97)}
     <button id="copy">🔗 Copy Link</button>
     <input id="link" readonly tabindex="-1" style="position:absolute;opacity:0;pointer-events:none">
   </div>
+  <button id="make">✨ Wish link banao</button>
+  <input id="link" readonly hidden>
+  <button id="copy" hidden>📋 Link copy karo</button>
+  <button id="share" hidden>📤 Bhejo</button>
+  <button id="preview" hidden>Pehle khud dekho</button>
 </main>
-<div id="crop" hidden>
-  <canvas id="cropcv" width="480" height="480"></canvas>
+<div id="crop" hidden style="position:fixed;inset:0;z-index:5;background:#05071aee;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px">
+  <canvas id="cropcv" width="480" height="480" style="width:min(90vw,55vh);border-radius:12px;touch-action:none;cursor:move"></canvas>
   <label for="zoom" style="margin-top:12px">Khiskao aur zoom karo</label>
   <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" style="max-width:360px">
   <button id="ok" style="max-width:360px">✅ Ho gaya</button>
@@ -170,13 +75,12 @@ button:active{transform:scale(.97)}
 const SITE = 'https://kd4449.vercel.app/wish.html', $ = id => document.getElementById(id);
 const CUT = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/';
 const cv = $('sky'), g = cv.getContext('2d');
-let W, H, W0 = 1, H0 = 1, drones = [], groups = new Map(), sparks = [], flashes = [], next = 0, start = 0, raf = 0, run = 0;
+let W, H, W0 = 1, H0 = 1, drones = [], groups = new Map(), sparks = [], next = 0, start = 0, raf = 0, run = 0;
 
 function resize(){
   W = innerWidth; H = innerHeight;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  cv.width = W*dpr; cv.height = H*dpr;
-  g.setTransform(dpr,0,0,dpr,0,0);
+  cv.width = W*devicePixelRatio; cv.height = H*devicePixelRatio;
+  g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
 }
 addEventListener('resize', resize); resize();
 
@@ -249,7 +153,7 @@ async function packPhoto(){
   for(let i=0;i<p.length;i+=4){
     for(let n=0;n<3;n++){
       const j = i+n, around = [j-4, j+4, j-N*4, j+N*4].reduce((t,q)=>t+(src[q] ?? src[j]), 0)/4;
-      const v = (src[j] + (src[j]-around)*.6 - lo)*gain;
+      const v = (src[j] + (src[j]-around)*.6 - lo)*gain;   /* sharp + contrast */
       p[j] = inside(i) ? 42 + Math.min(255,Math.max(0,v))*.83 : 0;
     }
     p[i+3] = 255;
@@ -357,89 +261,35 @@ async function show(message, name, data, flag){
   $('msg').hidden = true;
   $('msg').textContent = img ? message : '';
   $('msg').style.animation = 'word 1.2s 4.5s both';
-  sparks = []; flashes = []; next = 5200;
+  sparks = []; next = 5200;
   start = performance.now();
   raf = requestAnimationFrame(draw);
 }
 
-const PALETTES = [
-  [345, 35, 195],   // neon pink, gold, cyan
-  [12, 52, 280],    // fiery orange, yellow, electric blue
-  [135, 55, 315],   // emerald green, gold, magenta
-  [265, 185, 45],   // violet, aqua, bright gold
-  [0, 320, 165],    // crimson, hot pink, mint
-];
-
 function fireworks(t){
   if(t > next){
-    next = t + 750 + Math.random()*750;
-    const x = W*(.14+Math.random()*.72), y = H*(.1+Math.random()*.28);
-    const pal = PALETTES[Math.random()*PALETTES.length|0];
-    const count = 115 + (Math.random()*55|0);
-    const scale = Math.min(W, H) / 680;
-    flashes.push({x, y, hue:pal[0], r:90*scale, life:1});
-
-    for(let i=0;i<count;i++){
-      const a = (i/count)*Math.PI*2 + (Math.random()-.5)*.22;
-      const ring = i % 9 === 0;
-      const v = (ring ? 6.4 : 2.2 + Math.random()*5.4) * Math.max(.85, scale);
-      const hue = ring ? 48 : pal[i % pal.length] + (Math.random()*16 - 8);
-      sparks.push({
-        x, y,
-        vx: Math.cos(a)*v,
-        vy: Math.sin(a)*v,
-        life: 1,
-        hue,
-        size: ring ? 3.2 : 1.8 + Math.random()*2.3,
-        trail: 5.5 + Math.random()*3.5,
-        twinkle: Math.random()*6.28
-      });
+    next = t + 600 + Math.random()*600;
+    const x = W*(.1+Math.random()*.8), y = H*(.05+Math.random()*.3), hue = Math.random()*360;
+    for(let i=0;i<50;i++){
+      const a = Math.random()*Math.PI*2, v = 1+Math.random()*3;
+      sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,hue});
     }
   }
-
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-
-  flashes = flashes.filter(f => f.life > 0);
-  for(const f of flashes){
-    const grad = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r*(1.6 - f.life*.6));
-    grad.addColorStop(0, `hsla(50,100%,92%,${f.life*.55})`);
-    grad.addColorStop(.4, `hsla(${f.hue},100%,62%,${f.life*.28})`);
-    grad.addColorStop(1, `hsla(${f.hue},100%,50%,0)`);
-    g.fillStyle = grad;
-    g.beginPath(); g.arc(f.x, f.y, f.r*(1.6 - f.life*.6), 0, Math.PI*2); g.fill();
-    f.life -= .055;
-  }
-
-  sparks = sparks.filter(p => p.life > 0);
+  sparks = sparks.filter(p=>p.life>0);
+  g.lineWidth = 1.5;
   for(const p of sparks){
-    const flick = .72 + .28*Math.sin(t*.022 + p.twinkle);
-    const alpha = Math.min(1, p.life*1.15)*flick;
-    g.lineCap = 'round';
-    g.lineWidth = p.size;
-    g.strokeStyle = `hsla(${p.hue},100%,64%,${alpha*.92})`;
-    g.beginPath();
-    g.moveTo(p.x, p.y);
+    g.strokeStyle = `hsla(${p.hue},100%,68%,${p.life*.8})`;
+    g.beginPath(); g.moveTo(p.x,p.y);
     p.x += p.vx; p.y += p.vy;
-    g.lineTo(p.x - p.vx*p.trail, p.y - p.vy*p.trail);
-    g.stroke();
-
-    g.fillStyle = `hsla(${p.hue},100%,92%,${alpha})`;
-    g.beginPath();
-    g.arc(p.x, p.y, p.size*.62, 0, Math.PI*2);
-    g.fill();
-
-    p.vx *= .974;
-    p.vy = p.vy*.974 + .055;
-    p.life -= .011;
+    g.lineTo(p.x-p.vx*3, p.y-p.vy*3); g.stroke();
+    p.vx *= .97; p.vy = p.vy*.97+.045; p.life -= .015;
   }
-  g.restore();
 }
 
 function draw(now){
   const t = now - start, kx = W/W0, ky = H/H0;
   g.clearRect(0,0,W,H);
-  g.fillStyle = 'rgba(251,191,36,.42)';
+  g.fillStyle = 'rgba(190,205,240,.45)';
   for(const d of drones) g.fillRect(d.x + Math.sin(t/1500+d.p)*8, d.y + Math.cos(t/1900+d.p)*5, 2.5, 1.5);
   for(const [color,list] of groups){
     g.fillStyle = color;
@@ -457,19 +307,23 @@ function draw(now){
   raf = requestAnimationFrame(draw);
 }
 
-let mine = null;
+let mine = null;   /* khud dekhne ke liye, ginti nahi hoti */
 function openWish(hash){
   const q = new URLSearchParams(hash.slice(1));
+  if(q.has('m')) show(q.get('m'), q.get('n')||'', q.get('i'), q.get('f')==='1');
   if(q.has('m')) show(q.get('m'), '', q.get('i'), false);
 }
 
 $('text').oninput = ()=> $('count').textContent = $('text').value.length + ' / 150';
 $('file').onchange = async ()=>{
   const f = $('file').files[0];
+  photo = null; $('crop').hidden = true;
+  $('link').hidden = $('copy').hidden = $('share').hidden = $('preview').hidden = true;
   photo = null;
   $('fname').textContent = '📷 Photo chuno (zaroori nahi)';
   if(!f) return;
   try{ photo = await createImageBitmap(f); }catch(e){ return alert('Ye photo nahi khuli, JPG ya PNG chuno.'); }
+  $('fname').textContent = '✅ ' + f.name;
   $('zoom').value = 1; cx0 = photo.width/2; cy0 = photo.height*.4;
   $('crop').hidden = false; drawCrop();
 };
@@ -478,13 +332,18 @@ $('ok').onclick = ()=>{ $('crop').hidden = true; $('fname').textContent = '✅ P
 $('make').onclick = async ()=>{
   const m = $('text').value.trim();
   if(!m) return alert('Pehle message likho');
+  const q = new URLSearchParams({m});
   $('make').disabled = true; $('make').textContent = 'Ban raha hai...';
   try{
+    if(photo) q.set('i', await packPhoto());
     const i = photo ? await packPhoto() : null;
     mine = {m, i};
     const q = new URLSearchParams({m});
     if(i) q.set('i', i);
     $('link').value = (location.hostname.endsWith('.vercel.app') ? location.origin+location.pathname : SITE) + '#' + q;
+    $('link').hidden = $('copy').hidden = $('share').hidden = $('preview').hidden = false;
+  }catch(e){ alert('Ye photo nahi khuli, JPG ya PNG chuno.'); }
+  $('make').disabled = false; $('make').textContent = '✨ Wish link banao';
     for(const el of $('maker').children) el.hidden = el.id !== 'done';
   }catch(e){ alert('Link nahi bana, dobara try karo.'); }
   $('make').disabled = false; $('make').textContent = '✨ Create Wish Link';
@@ -492,6 +351,8 @@ $('make').onclick = async ()=>{
 $('copy').onclick = async ()=>{
   try{ await navigator.clipboard.writeText($('link').value); }
   catch(e){ $('link').select(); document.execCommand('copy'); }
+  $('copy').textContent = '✅ Copy ho gaya';
+  setTimeout(()=> $('copy').textContent = '📋 Link copy karo', 2000);
   $('copy').textContent = '✅ Link Copied!';
   setTimeout(()=> $('copy').textContent = '🔗 Copy Link', 2000);
 };
@@ -503,10 +364,12 @@ $('share').onclick = async ()=>{
   }
   window.open('https://wa.me/?text=' + encodeURIComponent(text + ': ' + url));
 };
+$('preview').onclick = ()=> openWish(new URL($('link').value).hash);
 $('preview').onclick = ()=>{
   history.pushState({preview:1}, '');
   show(mine.m, '', mine.i, false);
 };
+/* back dabane par wapas teen button */
 addEventListener('popstate', ()=>{
   if(!mine) return;
   run++; cancelAnimationFrame(raf); g.clearRect(0,0,W,H);
