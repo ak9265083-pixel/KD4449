@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy New Year 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070a12;
+      --gold-1: #F59E0B;
+      --gold-2: #FBBF24;
+      --gold-3: #FEF3C7;
+      --indigo: #6366F1;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    #sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(251, 191, 36, 0.14), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.16), transparent 50%),
+        radial-gradient(circle at 80% 78%, rgba(245, 158, 11, 0.10), transparent 50%);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100dvh;
+      padding:
+        calc(env(safe-area-inset-top) + 20px)
+        20px
+        calc(env(safe-area-inset-bottom) + 20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #C7D2FE;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .center-area {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Intro Countdown */
+    .countdown {
+      position: absolute;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(5.5rem, 26vw, 10rem);
+      line-height: 1;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-3), var(--indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: scale(0.55);
+      transition: opacity 0.25s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.45));
+      pointer-events: none;
+    }
+
+    .countdown.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Hero Greeting */
+    .hero {
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+      padding: 0 6px;
+    }
+
+    .hero.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .year-tag {
+      font-size: clamp(0.85rem, 3.6vw, 1.05rem);
+      letter-spacing: 0.32em;
+      color: var(--gold-2);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(2.35rem, 11.5vw, 4.7rem);
+      line-height: 1.04;
+      letter-spacing: 0.03em;
+      background: linear-gradient(110deg, var(--gold-1) 0%, var(--gold-3) 45%, var(--gold-2) 70%, #A5B4FC 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4.5s linear infinite;
+      filter: drop-shadow(0 8px 28px rgba(245, 158, 11, 0.28));
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    .wish {
+      margin: 14px auto 0;
+      max-width: 34ch;
+      font-size: clamp(0.92rem, 3.9vw, 1.1rem);
+      line-height: 1.55;
+      color: #E2E8F0;
+    }
+
+    .sender {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #A5B4FC;
+      font-weight: 600;
+    }
+
+    /* Bottom Controls */
+    .controls {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
+    }
+
+    .controls.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .share-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      backdrop-filter: blur(8px);
+    }
+
+    input:focus {
+      border-color: var(--indigo);
+    }
+
+    button {
+      height: 44px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      color: #070a12;
+    }
+
+    .btn-ghost {
+      background: rgba(99, 102, 241, 0.18);
+      color: #E0E7FF;
+      border: 1px solid rgba(99, 102, 241, 0.42);
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="ambient-glow"></div>
+
+  <main class="stage">
+    <div class="top-pill">KD4449 • 2027 Edition</div>
+
+    <section class="center-area" aria-live="polite">
+      <div class="countdown" id="countdown">3</div>
+
+      <div class="hero" id="hero">
+        <div class="year-tag">2027</div>
+        <h1 class="title">HAPPY<br />NEW YEAR</h1>
+        <p class="wish">Naya saal nayi roshni, shandar kamyabi aur behtareen lamhon ke saath aaye.</p>
+        <div class="sender" id="sender">— From KD4449</div>
+      </div>
+    </section>
+
+    <section class="controls" id="controls">
+      <div class="share-row">
+        <input id="nameInput" type="text" maxlength="24" placeholder="Apna naam likho..." />
+        <button class="btn-gold" id="waBtn" type="button">WhatsApp</button>
+        <button class="btn-ghost" id="replayBtn" type="button">Replay</button>
+      </div>
+      <div class="hint" id="hint">Screen par kahin bhi tap karo — fireworks blast honge</div>
+    </section>
+  </main>
+
+  <script>
+    // Personalize via ?from=Name
+    const params = new URLSearchParams(window.location.search);
+    const fromParam = (params.get('from') || '').trim();
+    const senderEl = document.getElementById('sender');
+    const nameInput = document.getElementById('nameInput');
+    if (fromParam) {
+      senderEl.textContent = `— Warm wishes from ${fromParam}`;
+      nameInput.value = fromParam;
+    }
+
+    // Canvas setup with DPR for crisp phones
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    const palette = ['#FBBF24', '#F59E0B', '#FEF3C7', '#6366F1', '#A5B4FC', '#38BDF8'];
+    const particles = [];
+
+    function burst(x, y, count = 48) {
+      const baseColor = palette[Math.floor(Math.random() * palette.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = 1.6 + Math.random() * 4.4;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.013 + Math.random() * 0.012,
+          size: 1.5 + Math.random() * 2.2,
+          color: Math.random() < 0.72 ? baseColor : palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function launchSalvo(times = 6) {
+      for (let i = 0; i < times; i++) {
+        setTimeout(() => {
+          burst(
+            w * (0.16 + Math.random() * 0.68),
+            h * (0.16 + Math.random() * 0.36),
+            w < 500 ? 36 : 56
+          );
+        }, i * 240);
+      }
+    }
+
+    // Tap/click anywhere for fireworks
+    canvas.addEventListener('pointerdown', (e) => {
+      burst(e.clientX, e.clientY, 44);
+    });
+
+    function loop() {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(7, 10, 18, 0.22)';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.045;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.max(p.alpha, 0);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    // Intro Animation Sequence
+    const countdownEl = document.getElementById('countdown');
+    const heroEl = document.getElementById('hero');
+    const controlsEl = document.getElementById('controls');
+    const timers = [];
+
+    function runIntro() {
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+
+      heroEl.classList.remove('active');
+      controlsEl.classList.remove('active');
+
+      const steps = ['3', '2', '1'];
+      steps.forEach((num, idx) => {
+        timers.push(setTimeout(() => {
+          countdownEl.textContent = num;
+          countdownEl.classList.add('show');
+          burst(w * 0.5, h * 0.42, 26);
+        }, idx * 720));
+
+        timers.push(setTimeout(() => {
+          countdownEl.classList.remove('show');
+        }, idx * 720 + 520));
+      });
+
+      timers.push(setTimeout(() => {
+        heroEl.classList.add('active');
+        controlsEl.classList.add('active');
+        launchSalvo(7);
+      }, steps.length * 720 + 120));
+    }
+
+    runIntro();
+
+    // Gentle ambient fireworks
+    setInterval(() => {
+      if (heroEl.classList.contains('active') && Math.random() < 0.55) {
+        burst(w * (0.15 + Math.random() * 0.7), h * (0.15 + Math.random() * 0.35), 30);
+      }
+    }, 1800);
+
+    // Share & Replay
+    document.getElementById('replayBtn').addEventListener('click', runIntro);
+    document.getElementById('waBtn').addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const base = window.location.href.split('?')[0];
+      const url = name ? `${base}?from=${encodeURIComponent(name)}` : base;
+      const msg = `${name ? name + ' ki taraf se ' : ''}Happy New Year 2027! ✨\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
